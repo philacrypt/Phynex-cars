@@ -1,0 +1,37 @@
+/* PHYNEX CARS - shared internal page styles */
+:root{--page-green:#078b3c;--page-dark:#101c2c;--page-muted:#788392;--page-line:#e5eaf0}
+.page-shell{min-height:65vh;padding:125px 5% 65px;background:#f7f9fb}
+.page-wrap{max-width:1200px;margin:auto}
+.page-heading{margin-bottom:28px}
+.page-heading h1{font-size:clamp(30px,4vw,44px);color:var(--page-dark);letter-spacing:-1.5px}
+.page-heading p{color:var(--page-muted);margin-top:9px;line-height:1.7}
+.panel{background:#fff;border:1px solid var(--page-line);border-radius:18px;padding:26px;box-shadow:0 8px 28px rgba(16,28,44,.045)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:700;color:#344255}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dce3e9;border-radius:10px;padding:13px 14px;font:inherit;font-size:14px;background:#fff;color:#243244;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--page-green);box-shadow:0 0 0 3px rgba(7,139,60,.09)}
+.field textarea{min-height:110px;resize:vertical}
+.action-btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:var(--page-green);color:#fff;border:0;border-radius:10px;padding:14px 20px;font-weight:700;cursor:pointer;text-decoration:none}
+.action-btn:hover{background:#006d30}
+.action-btn:disabled{opacity:.6;cursor:not-allowed}
+.action-btn.secondary{background:#edf5ef;color:#087b39}
+.form-actions{margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.notice{padding:13px 15px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.5}
+.notice.error{background:#fff0f0;color:#a12828}.notice.success{background:#edf9f0;color:#176b34}.notice.info{background:#eef5fb;color:#275b83}
+.vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vehicle-card{background:white;border:1px solid var(--page-line);border-radius:16px;overflow:hidden}
+.vehicle-photo{height:175px;background:#eef2f4;display:flex;align-items:center;justify-content:center;color:#9aa6af}
+.vehicle-photo img{width:100%;height:100%;object-fit:cover}
+.vehicle-info{padding:18px}.vehicle-info h3{font-size:18px;margin-bottom:8px}.vehicle-meta{font-size:12px;color:var(--page-muted);line-height:1.8}.vehicle-price{font-size:18px;font-weight:800;color:var(--page-green);margin:12px 0}
+.vehicle-price small{font-size:11px;color:var(--page-muted);font-weight:500}
+.empty-state{padding:45px 20px;text-align:center;border:1px dashed #cbd5dc;border-radius:15px;background:#fff;color:var(--page-muted)}
+.data-table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;background:#fff}.data-table th,.data-table td{padding:13px 14px;border-bottom:1px solid var(--page-line);text-align:left;font-size:13px;white-space:nowrap}.data-table th{background:#f6f8fa;color:#485565}
+.status{display:inline-block;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#eef2f5;color:#536170}.status.pending{background:#fff5df;color:#93620a}.status.confirmed,.status.approved{background:#e8f7ed;color:#16733b}.status.rejected,.status.cancelled{background:#fff0f0;color:#a12828}
+.dashboard-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}
+.dashboard-side{background:#fff;border:1px solid var(--page-line);border-radius:16px;padding:20px;height:max-content}
+.dashboard-side h3{font-size:15px;margin-bottom:15px}.dashboard-side a{display:block;padding:11px 10px;border-radius:8px;font-size:13px;color:#536170;text-decoration:none}.dashboard-side a:hover{background:#edf7f0;color:#087b39}
+.dashboard-content{min-width:0}
+@media(max-width:850px){.vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-layout{grid-template-columns:1fr}.dashboard-side{display:flex;gap:6px;flex-wrap:wrap}.dashboard-side h3{width:100%}}
+@media(max-width:600px){.page-shell{padding:95px 4% 42px}.panel{padding:18px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.vehicle-grid{grid-template-columns:1fr}.page-heading h1{font-size:30px}}

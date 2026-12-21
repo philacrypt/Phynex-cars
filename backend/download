@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(sql|ini|log|env)$">
+  Require all denied
+</FilesMatch>

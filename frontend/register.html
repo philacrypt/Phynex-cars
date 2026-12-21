@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#078b3c">
+
+    <title>Create Account | PHYNEX CARS</title>
+    <meta name="description" content="Create your PHYNEX account to rent a car or list your vehicle for rent across Kenya.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pages.css">
+
+    <style>
+        :root {
+            --green: #078b3c;
+            --green-dark: #056d30;
+            --green-light: #eff9f2;
+            --ink: #17251d;
+            --muted: #758078;
+            --border: #e1e8e3;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* HEADER */
+
+        .header {
+            height: 72px;
+            padding: 0 7%;
+            background: #fff;
+            border-bottom: 1px solid #e8eee9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: -1px;
+        }
+
+        .header-right {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .header-right a {
+            color: var(--green);
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        /* PAGE */
+
+        .main {
+            min-height: calc(100vh - 72px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 1080px;
+            min-height: 690px;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            background: white;
+            border-radius: 17px;
+            overflow: hidden;
+            border: 1px solid #e8eee9;
+            box-shadow: 0 12px 45px rgba(20, 45, 30, .07);
+        }
+
+        /* IMAGE PANEL */
+
+        .image-panel {
+            position: relative;
+            min-height: 690px;
+            padding: 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(5, 30, 18, .35),
+                    rgba(5, 30, 18, .82)
+                ),
+                url("images/phynex.jpeg") center center / cover no-repeat;
+        }
+
+        .image-brand {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .image-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .image-tag {
+            display: inline-block;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.25);
+            padding: 9px 13px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .image-content h2 {
+            font-size: 39px;
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin: 0 0 15px;
+            font-weight: 800;
+        }
+
+        .image-content h2 span {
+            color: #8be8ae;
+        }
+
+        .image-content p {
+            font-size: 13px;
+            line-height: 1.9;
+            color: rgba(255,255,255,.85);
+            max-width: 340px;
+        }
+
+        .image-footer {
+            border-top: 1px solid rgba(255,255,255,.25);
+            padding-top: 17px;
+            font-size: 11px;
+            color: rgba(255,255,255,.8);
+        }
+
+        /* FORM PANEL */
+
+        .form-panel {
+            padding: 42px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+        }
+
+        .form-heading .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .form-heading h1 {
+            font-size: 29px;
+            letter-spacing: -1px;
+            margin: 0 0 9px;
+            font-weight: 800;
+        }
+
+        .form-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* FORM FIELDS */
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .field label,
+        .account-heading {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 13px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--ink);
+            background: white;
+            transition: .2s;
+        }
+
+        .field input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(7,139,60,.08);
+        }
+
+        .field input::placeholder {
+            color: #aab4ad;
+        }
+
+        /* ACCOUNT SELECTION */
+
+        .account-heading {
+            margin-top: 5px;
+            margin-bottom: 11px;
+        }
+
+        .account-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .account-option {
+            position: relative;
+            display: block;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .account-option input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .choice {
+            display: block;
+            position: relative;
+            min-height: 125px;
+            padding: 16px 12px;
+            border: 2px solid var(--border);
+            border-radius: 11px;
+            background: #fff;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .choice:hover {
+            border-color: var(--green);
+            background: #f7fcf8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(7,139,60,.08);
+        }
+
+        .account-option input:checked + .choice {
+            border: 2px solid var(--green);
+            background: var(--green-light);
+            box-shadow: 0 0 0 3px rgba(7,139,60,.07);
+        }
+
+        .choice::after {
+            content: "";
+            position: absolute;
+            right: 11px;
+            top: 11px;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid #cbd5ce;
+            border-radius: 50%;
+            background: white;
+            display: grid;
+            place-items: center;
+        }
+
+        .account-option input:checked + .choice::after {
+            content: "✓";
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .account-option input:focus-visible + .choice {
+            outline: 3px solid rgba(7,139,60,.25);
+            outline-offset: 3px;
+        }
+
+        .choice-icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .choice strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: var(--ink);
+        }
+
+        .choice small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .account-info {
+            background: #f2f8f4;
+            border-radius: 8px;
+            padding: 11px 12px;
+            color: #52675a;
+            font-size: 10px;
+            line-height: 1.6;
+            margin-bottom: 17px;
+        }
+
+        /* PASSWORD */
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 58px;
+        }
+
+        .show-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* BUTTON */
+
+        .register-btn {
+            width: 100%;
+            height: 49px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+            margin-top: 5px;
+        }
+
+        .register-btn:hover {
+            background: var(--green-dark);
+            box-shadow: 0 6px 15px rgba(7,139,60,.17);
+            transform: translateY(-1px);
+        }
+
+        .register-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        [data-message] {
+            color: #b42318;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .login {
+            text-align: center;
+            margin-top: 19px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .login a {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 10px;
+            color: #a0aaa3;
+            margin-top: 15px;
+        }
+
+        /* TABLET */
+
+        @media(max-width: 850px) {
+            .register-container {
+                max-width: 550px;
+                grid-template-columns: 1fr;
+            }
+
+            .image-panel {
+                min-height: 290px;
+                padding: 28px;
+            }
+
+            .image-content h2 {
+                font-size: 30px;
+            }
+
+            .image-content p {
+                max-width: 420px;
+            }
+
+            .image-footer {
+                margin-top: 25px;
+            }
+
+            .form-panel {
+                padding: 35px;
+            }
+        }
+
+        /* MOBILE */
+
+        @media(max-width: 520px) {
+            .header {
+                padding: 0 5%;
+                height: 65px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .header-right {
+                font-size: 10px;
+            }
+
+            .main {
+                padding: 17px 10px;
+            }
+
+            .register-container {
+                border-radius: 13px;
+            }
+
+            .image-panel {
+                min-height: 250px;
+                padding: 23px;
+            }
+
+            .image-content h2 {
+                font-size: 28px;
+            }
+
+            .image-content p {
+                font-size: 11px;
+            }
+
+            .form-panel {
+                padding: 28px 20px;
+            }
+
+            .form-heading h1 {
+                font-size: 25px;
+            }
+
+            .account-options {
+                gap: 8px;
+            }
+
+            .choice {
+                padding: 14px 9px;
+                min-height: 120px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="index.html" class="logo">PHYNEX</a>
+
+    <div class="header-right">
+        Already registered?
+        <a href="login.html">Sign In</a>
+    </div>
+
+</header>
+
+<main class="main">
+
+    <div class="register-container">
+
+        <!-- HOMEPAGE CAR IMAGE -->
+
+        <section class="image-panel">
+
+            <div class="image-brand">
+                PHYNEX CARS
+            </div>
+
+            <div class="image-content">
+
+                <div class="image-tag">
+                    RENT · DRIVE · EXPLORE
+                </div>
+
+                <h2>
+                    Your journey.<br>
+                    Your <span>freedom.</span>
+                </h2>
+
+                <p>
+                    Find a vehicle for your next journey or list your car and make it available for rent with PHYNEX.
+                </p>
+
+            </div>
+
+            <div class="image-footer">
+                Drive More. Pay Less. &nbsp; | &nbsp; Kenya
+            </div>
+
+        </section>
+
+        <!-- REGISTRATION FORM -->
+
+        <section class="form-panel">
+
+            <div class="form-heading">
+
+                <span class="eyebrow">JOIN PHYNEX</span>
+
+                <h1>Create Your Account</h1>
+
+                <p>
+                    Enter your details and choose how you want to use PHYNEX.
+                </p>
+
+            </div>
+
+            <form data-register-form>
+
+                <div class="field">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="e.g. 0712345678"
+                        autocomplete="tel"
+                        required
+                    >
+                </div>
+
+                <label class="account-heading">
+                    What would you like to do on PHYNEX?
+                </label>
+
+                <div class="account-options">
+
+                    <label class="account-option">
+
+                        <input
+                            type="radio"
+                            name="role"
+                            value="customer"
+                            checked
+                        >
+
+                        <span class="choice">
+
+                            <span class="choice-icon">🚗</span>
+
+                            <strong>Rent a Car</strong>
+
+                            <small>
+                                I want to find and rent a vehicle.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                    <label class="account-option">
+
+                        <input
+                            type="radio"
+                            name="role"
+                            value="owner"
+                        >
+
+                        <span class="choice">
+
+                            <span class="choice-icon">🔑</span>
+
+                            <strong>List My Car</strong>
+
+                            <small>
+                                I own a car and want to rent it out.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <div class="account-info" id="accountInfo" aria-live="polite">
+                    You can browse available cars and book a vehicle for your journey.
+                </div>
+
+                <div class="field">
+
+                    <label for="password">Create Password</label>
+
+                    <div class="password-wrap">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            data-toggle="password"
+                        >SHOW</button>
+
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="confirmPassword">Confirm Password</label>
+
+                    <div class="password-wrap">
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            placeholder="Enter password again"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            data-toggle="confirmPassword"
+                        >SHOW</button>
+
+                    </div>
+
+                </div>
+
+                <div data-message role="alert" aria-live="polite"></div>
+
+                <button type="submit" class="register-btn">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <div class="login">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+            </div>
+
+            <div class="footer-note">
+                PHYNEX CARS · Drive More. Pay Less.
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script>
+    // ACCOUNT TYPE SELECTION
+
+    document.querySelectorAll('input[name="role"]').forEach(input => {
+
+        input.addEventListener('change', function () {
+
+            const info = document.getElementById('accountInfo');
+
+            if (this.value === 'owner') {
+
+                info.textContent =
+                    'You can add your car, set your rental price and receive booking requests after your vehicle is approved.';
+
+            } else {
+
+                info.textContent =
+                    'You can browse available cars and book a vehicle for your journey.';
+
+            }
+
+        });
+
+    });
+
+
+    // SHOW AND HIDE PASSWORD
+
+    document.querySelectorAll('[data-toggle]').forEach(button => {
+
+        button.addEventListener('click', function () {
+
+            const field = document.getElementById(this.dataset.toggle);
+
+            const isHidden = field.type === 'password';
+
+            field.type = isHidden ? 'text' : 'password';
+
+            this.textContent = isHidden ? 'HIDE' : 'SHOW';
+
+        });
+
+    });
+
+
+    // PASSWORD CONFIRMATION
+
+    document.querySelector('[data-register-form]')
+        .addEventListener('submit', function (event) {
+
+            const password =
+                document.getElementById('password').value;
+
+            const confirmPassword =
+                document.getElementById('confirmPassword').value;
+
+            const message =
+                document.querySelector('[data-message]');
+
+            if (password !== confirmPassword) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                message.textContent =
+                    'Passwords do not match. Please try again.';
+
+                document.getElementById('confirmPassword').focus();
+
+            }
+
+        });
+
+</script>
+
+<!-- SHARED PHYNEX JAVASCRIPT -->
+<script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#078b3c">
+
+    <meta name="description" content="PHYNEX CARS administration dashboard.">
+
+    <title>Admin Dashboard | PHYNEX CARS</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../pages.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+
+        :root {
+            --admin-green: #078b3c;
+            --admin-dark: #101c2c;
+            --admin-muted: #758092;
+            --admin-border: #e8ece9;
+            --admin-bg: #f7faf8;
+        }
+
+        body {
+            background: var(--admin-bg);
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 235px minmax(0, 1fr);
+            gap: 25px;
+            margin: 35px 0 60px;
+            align-items: start;
+        }
+
+        /* SIDEBAR */
+
+        .admin-sidebar {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 16px;
+            padding: 23px 16px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .admin-sidebar h3 {
+            font-size: 17px;
+            color: var(--admin-dark);
+            margin: 0 0 22px;
+            padding: 0 8px;
+        }
+
+        .admin-sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 12px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #586477;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .admin-sidebar a i {
+            width: 19px;
+        }
+
+        .admin-sidebar a:hover,
+        .admin-sidebar a.active {
+            background: #eaf7ef;
+            color: var(--admin-green);
+        }
+
+        /* MAIN CONTENT */
+
+        .admin-main {
+            min-width: 0;
+        }
+
+        .admin-welcome {
+            margin-bottom: 25px;
+        }
+
+        .admin-welcome h1 {
+            color: var(--admin-dark);
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .admin-welcome p {
+            color: var(--admin-muted);
+            font-size: 14px;
+        }
+
+        /* STATISTICS */
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #eaf7ef;
+            color: var(--admin-green);
+            border-radius: 11px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 25px;
+            color: var(--admin-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 13px;
+            color: var(--admin-muted);
+        }
+
+        /* PANELS */
+
+        .admin-panel {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 15px;
+            padding: 24px;
+            margin-top: 23px;
+            scroll-margin-top: 25px;
+        }
+
+        .admin-panel h2 {
+            font-size: 20px;
+            color: var(--admin-dark);
+            margin-bottom: 12px;
+        }
+
+        .admin-panel > p {
+            color: var(--admin-muted);
+            font-size: 14px;
+        }
+
+        .admin-note {
+            color: var(--admin-muted);
+            padding: 20px 0;
+            font-size: 14px;
+        }
+
+        /* BUTTONS */
+
+        .admin-refresh,
+        .action-btn {
+            border: none;
+            background: var(--admin-green);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .admin-refresh:hover,
+        .action-btn:hover {
+            background: #006d30;
+        }
+
+        .action-btn.secondary {
+            background: #dc3545;
+        }
+
+        /* SEARCH */
+
+        .admin-search {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .admin-search input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px;
+            border: 1px solid #dce3df;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .admin-search input:focus {
+            border-color: var(--admin-green);
+        }
+
+        /* TABLES */
+
+        .data-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 14px 12px;
+            color: #647181;
+            background: #f7faf8;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--admin-border);
+            color: #394556;
+        }
+
+        .data-table button {
+            margin: 3px;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            background: #eef2f5;
+            color: #526174;
+        }
+
+        .status.active,
+        .status.approved,
+        .status.completed {
+            background: #e5f7ec;
+            color: #078b3c;
+        }
+
+        .status.pending {
+            background: #fff5df;
+            color: #a66a00;
+        }
+
+        .status.suspended,
+        .status.rejected,
+        .status.cancelled {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        .empty-state {
+            padding: 25px;
+            text-align: center;
+            color: var(--admin-muted);
+        }
+
+        .notice.error {
+            color: #b42318;
+            padding: 15px;
+            background: #fff0ee;
+            border-radius: 9px;
+        }
+
+        /* FOOTER */
+
+        .admin-footer {
+            margin-top: 50px;
+            padding: 22px;
+            background: var(--admin-dark);
+            color: white;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1050px) {
+
+            .admin-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media(max-width: 700px) {
+
+            .admin-layout {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .admin-sidebar {
+                position: static;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4px;
+            }
+
+            .admin-sidebar h3 {
+                grid-column: 1 / -1;
+            }
+
+            .admin-sidebar a {
+                font-size: 12px;
+                padding: 11px 8px;
+            }
+
+            .admin-welcome h1 {
+                font-size: 26px;
+            }
+
+            .admin-panel {
+                padding: 17px;
+            }
+
+        }
+
+        @media(max-width: 380px) {
+
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="navbar">
+
+    <a href="../index.html" class="logo">
+        PHYNEX <span>CARS</span>
+        <small>RENT · DRIVE · EXPLORE</small>
+    </a>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../explore-cars.html">Cars</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="#" data-logout class="sign-in">Sign out</a>
+    </div>
+
+</header>
+
+
+<!-- ADMIN DASHBOARD -->
+
+<main class="page-shell">
+
+<div class="page-wrap">
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="admin-sidebar">
+
+            <h3>
+                <i class="fa-solid fa-shield-halved"></i>
+                Administration
+            </h3>
+
+            <a href="#overview" class="active">
+                <i class="fa-solid fa-chart-pie"></i>
+                Overview
+            </a>
+
+            <a href="#vehicles">
+                <i class="fa-solid fa-car"></i>
+                Vehicles
+            </a>
+
+            <a href="#users">
+                <i class="fa-solid fa-users"></i>
+                Users
+            </a>
+
+            <a href="#bookings">
+                <i class="fa-solid fa-calendar-check"></i>
+                Bookings
+            </a>
+
+            <a href="#owners">
+                <i class="fa-solid fa-user-tie"></i>
+                Owners
+            </a>
+
+            <a href="#reports">
+                <i class="fa-solid fa-chart-line"></i>
+                Reports
+            </a>
+
+            <a href="#" data-logout>
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Sign out
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN DASHBOARD -->
+
+        <div class="admin-main">
+
+            <!-- OVERVIEW -->
+
+            <section id="overview">
+
+                <div class="admin-welcome">
+
+                    <h1>Admin Dashboard</h1>
+
+                    <p>
+                        Manage and monitor the PHYNEX CARS platform.
+                    </p>
+
+                </div>
+
+                <!-- LIVE STATISTICS -->
+
+                <div class="admin-stats" data-admin-stats>
+
+                    <div class="stat-card">
+                        Loading statistics...
+                    </div>
+
+                </div>
+
+                <button
+                    class="admin-refresh"
+                    onclick="loadAdminStats()">
+
+                    <i class="fa-solid fa-rotate"></i>
+                    Refresh statistics
+
+                </button>
+
+            </section>
+
+
+            <!-- VEHICLE MANAGEMENT -->
+
+            <section
+                id="vehicles"
+                class="admin-section admin-panel">
+
+                <h2>
+                    <i class="fa-solid fa-car"></i>
+                    Vehicle Management
+                </h2>
+
+                <p>
+                    Review vehicle submissions and manage approval status.
+                </p>
+
+                <div data-admin-vehicles>
+
+                    <p class="admin-note">
+                        Loading vehicle submissions...
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- USER MANAGEMENT -->
+
+            <section
+                id="users"
+                class="admin-section admin-panel">
+
+                <h2>
+                    <i class="fa-solid fa-users"></i>
+                    User Management
+                </h2>
+
+                <p>
+                    View and manage registered PHYNEX accounts.
+                </p>
+
+                <div class="admin-search">
+
+                    <input
+                        type="search"
+                        id="adminUserSearch"
+                        placeholder="Search by name, email or phone..."
+                    >
+
+                    <button
+                        class="admin-refresh"
+                        onclick="loadAdminUsers()">
+
+                        <i class="fa-solid fa-search"></i>
+                        Search
+
+                    </button>
+
+                </div>
+
+                <div id="adminUsersList">
+
+                    <p class="admin-note">
+                        Loading registered users...
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- BOOKING MANAGEMENT -->
+
+            <section
+                id="bookings"
+                class="admin-section admin-panel">
+
+                <h2>
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Booking Management
+                </h2>
+
+                <p>
+                    Monitor customer reservations and booking activity.
+                </p>
+
+                <div data-bookings>
+
+                    <p class="admin-note">
+                        Loading bookings...
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- OWNER MANAGEMENT -->
+
+            <section
+                id="owners"
+                class="admin-section admin-panel">
+
+                <h2>
+                    <i class="fa-solid fa-user-tie"></i>
+                    Vehicle Owners
+                </h2>
+
+                <p>
+                    Manage vehicle owners registered on PHYNEX.
+                </p>
+
+                <div data-admin-owners>
+
+                    <p class="admin-note">
+                        Owner management will be connected next.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- REPORTS -->
+
+            <section
+                id="reports"
+                class="admin-section admin-panel">
+
+                <h2>
+                    <i class="fa-solid fa-chart-line"></i>
+                    Reports and Analytics
+                </h2>
+
+                <p>
+                    Monitor platform performance and financial activity.
+                </p>
+
+                <div data-admin-reports>
+
+                    <p class="admin-note">
+                        Reports and financial analytics will be added next.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="admin-footer">
+
+    <p>
+        © <span data-year></span>
+        PHYNEX CARS. All rights reserved.
+    </p>
+
+    <p style="font-size:12px;margin-top:8px">
+        Administration Portal · Drive More. Pay Less.
+    </p>
+
+</footer>
+
+
+<!-- SHARED JAVASCRIPT -->
+
+<script src="../js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+
+<?php
+require_once __DIR__ . '/database.php';
+
+header('Content-Type: text/plain');
+
+try {
+    $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
+
+    echo "PHYNEX CARS DATABASE CONNECTED SUCCESSFULLY!\n\n";
+    echo "Database: phynex_cars\n";
+    echo "Tables found:\n";
+
+    foreach ($tables as $table) {
+        echo "- " . $table . "\n";
+    }
+
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo "Database test failed: " . $e->getMessage();
+}
