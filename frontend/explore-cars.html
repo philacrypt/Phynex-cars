@@ -1,9 +1,1493 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#078b3c"><title>Explore Cars | PHYNEX CARS</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pages.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></head><body><header class="navbar"><a href="index.html" class="logo">PHYNEX <span>CARS</span><small>RENT · DRIVE · EXPLORE</small></a><nav><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore-cars.html">Cars</a></li><li><a href="about.html">About</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="contact.html">Contact</a></li></ul></nav><div class="nav-actions"><a href="login.html" class="sign-in">Sign In</a><a href="register.html" class="register-btn">Register</a></div></header><main class="page-shell"><div class="page-wrap">
-<div class="page-heading"><h1>Explore available vehicles</h1><p>Browse approved vehicles listed by PHYNEX vehicle owners.</p></div>
-<form class="panel form-grid" action="explore-cars.html" method="get" style="margin-bottom:25px">
-<div class="field"><label>Pick-up location</label><input name="location" placeholder="Enter town or location"></div>
-<div class="field"><label>Vehicle category</label><select name="type"><option value="">All categories</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="luxury">Luxury</option><option value="van">Van</option><option value="pickup">Pickup</option><option value="hatchback">Hatchback</option></select></div>
-<div class="field"><label>Service</label><select name="service"><option value="">All services</option><option value="self_drive">Self-drive</option><option value="chauffeur">Chauffeur</option></select></div>
-<div class="field" style="justify-content:end"><button class="action-btn" type="submit">Search vehicles</button></div></form>
-<div class="vehicle-grid" data-vehicle-list><div class="empty-state">Loading available vehicles…</div></div>
-</div></main><footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a href="index.html" class="footer-logo">PHYNEX <span>CARS</span></a><p>Car rental and chauffeur services built around your journey across Kenya.</p></div><div class="footer-column"><h3>Explore</h3><ul><li><a href="index.html">Home</a></li><li><a href="explore-cars.html">Browse Cars</a></li><li><a href="about.html">About</a></li></ul></div><div class="footer-column"><h3>Account</h3><ul><li><a href="login.html">Sign In</a></li><li><a href="register.html">Register</a></li><li><a href="customer/dashboard.html">My Dashboard</a></li></ul></div><div class="footer-column"><h3>Support</h3><ul><li><a href="contact.html">Contact</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div></div><div class="footer-divider"></div><div class="footer-bottom"><p>© <span data-year></span> PHYNEX CARS. All rights reserved.</p><p>Made for journeys across Kenya 🇰🇪</p></div></footer><script src="js/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#087A45">
+
+    <title>Explore Cars | PHYNEX CARS</title>
+    <meta name="description" content="Explore and rent vehicles across Kenya with PHYNEX CARS.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        :root {
+            --green: #087A45;
+            --green-dark: #056137;
+            --dark: #101c2c;
+            --muted: #718096;
+            --line: #e8edf1;
+            --bg: #f5f7f9;
+            --white: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, sans-serif;
+            color: var(--dark);
+            background: var(--bg);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .navbar {
+            min-height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 6%;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--green);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 17px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: background .2s ease;
+        }
+
+        .btn-green {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-green:hover {
+            background: var(--green-dark);
+        }
+
+        .btn-light {
+            background: #edf6f1;
+            color: var(--green);
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        .heading {
+            margin-bottom: 22px;
+        }
+
+        .heading h1 {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .search-panel {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr auto;
+            gap: 12px;
+            background: white;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 43px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            font-size: 12px;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--green);
+        }
+
+        .search-button {
+            align-self: end;
+            height: 43px;
+        }
+
+        .map-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0 12px;
+        }
+
+        .map-heading h2 {
+            font-size: 17px;
+        }
+
+        .map-heading p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .map-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        #vehicleMap {
+            width: 100%;
+            height: 440px;
+            border-radius: 13px;
+            border: 1px solid var(--line);
+            z-index: 1;
+            background: #e6e9e6;
+        }
+
+        .map-note {
+            background: #eaf5ef;
+            color: #17633e;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-top: 10px;
+            line-height: 1.7;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 35px 0 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+        }
+
+        #vehicleCount {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .vehicle-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .vehicle-card:focus-visible {
+            outline: 3px solid #087A4566;
+            outline-offset: 3px;
+        }
+
+        .vehicle-image-wrap {
+            height: 190px;
+            width: 100%;
+            overflow: hidden;
+            background: #e9edef;
+        }
+
+        .vehicle-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--muted);
+            font-size: 12px;
+            background: #edf1f3;
+        }
+
+        .vehicle-content {
+            padding: 16px;
+        }
+
+        .vehicle-content h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .vehicle-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .vehicle-location {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 13px;
+        }
+
+        .vehicle-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .price small {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .vehicle-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .vehicle-buttons .btn {
+            padding: 9px 10px;
+            font-size: 10px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 45px 20px;
+            background: white;
+            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .status {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 10px 0;
+        }
+
+        .custom-marker {
+            background: var(--green);
+            border: 3px solid white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 2px 8px #0005;
+        }
+
+        .custom-marker span {
+            display: block;
+            transform: rotate(45deg);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            line-height: 30px;
+        }
+
+        .customer-marker {
+            background: #1769e0;
+            border: 3px solid white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px #0005;
+        }
+
+        .popup-content {
+            min-width: 190px;
+            font-family: Inter, sans-serif;
+        }
+
+        .popup-content h3 {
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .popup-content p {
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .popup-content button,
+        .popup-content a {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 9px 11px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 35px 6%;
+            margin-top: 60px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        footer p {
+            color: #b8c2cc;
+            margin-top: 9px;
+        }
+
+        @media(max-width: 900px) {
+            .vehicle-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                min-height: 65px;
+                padding: 10px 5%;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .nav-actions .btn {
+                padding: 9px 10px;
+                font-size: 10px;
+            }
+
+            .page {
+                padding: 25px 4%;
+            }
+
+            .heading h1 {
+                font-size: 24px;
+            }
+
+            .search-panel {
+                grid-template-columns: 1fr 1fr;
+                padding: 13px;
+            }
+
+            .search-button {
+                grid-column: 1 / -1;
+            }
+
+            #vehicleMap {
+                height: 350px;
+            }
+
+            .map-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .vehicle-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .vehicle-image-wrap {
+                height: 205px;
+            }
+
+            .section-heading h2 {
+                font-size: 17px;
+            }
+
+            .vehicle-bottom {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="logo">PHYNEX</a>
+
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="explore-cars.html">Explore Cars</a>
+        <a href="about.html">About</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="login.html" class="btn btn-light">Sign In</a>
+        <a href="register.html" class="btn btn-green">Register</a>
+    </div>
+</header>
+
+<main class="page">
+
+    <section class="heading">
+        <h1>Explore Available Cars</h1>
+        <p>Find your next vehicle, check its location and get directions to where it is parked.</p>
+    </section>
+
+    <form class="search-panel" id="searchForm">
+
+        <div class="field">
+            <label for="locationFilter">Location</label>
+            <input type="text" id="locationFilter" placeholder="e.g. Nairobi, Malindi">
+        </div>
+
+        <div class="field">
+            <label for="typeFilter">Vehicle type</label>
+            <select id="typeFilter">
+                <option value="">All vehicle types</option>
+                <option value="sedan">Sedan</option>
+                <option value="suv">SUV</option>
+                <option value="luxury">Luxury</option>
+                <option value="van">Van</option>
+                <option value="pickup">Pickup</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="serviceFilter">Service</label>
+            <select id="serviceFilter">
+                <option value="">All services</option>
+                <option value="self_drive">Self drive</option>
+                <option value="with_driver">With driver</option>
+            </select>
+        </div>
+
+        <button class="btn btn-green search-button" type="submit">
+            Search Cars
+        </button>
+
+    </form>
+
+    <section>
+        <div class="map-heading">
+            <div>
+                <h2>Vehicle Locations</h2>
+                <p>Satellite map showing the saved locations of listed vehicles.</p>
+            </div>
+
+            <div class="map-actions">
+                <button class="btn btn-light" id="myLocationButton" type="button">
+                    My Location
+                </button>
+
+                <button class="btn btn-green" id="showAllButton" type="button">
+                    Show All Cars
+                </button>
+            </div>
+        </div>
+
+        <div id="vehicleMap"></div>
+
+        <div class="map-note">
+            <strong>How it works:</strong>
+            Select a vehicle to zoom to its saved location. Choose
+            <strong>Get Directions</strong> to find a driving route from your
+            current phone location to the vehicle.
+        </div>
+
+        <p class="status" id="mapStatus">Loading vehicle locations...</p>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <h2>Available Vehicles</h2>
+            <span id="vehicleCount">Loading...</span>
+        </div>
+
+        <div class="vehicle-grid" id="vehicleList">
+            <div class="empty-state">Loading available vehicles...</div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <h2>PHYNEX CARS</h2>
+    <p>Drive More. Pay Less.</p>
+    <p>© 2026 PHYNEX. All rights reserved.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+/* ==========================================
+   API AND MAP CONFIGURATION
+========================================== */
+
+const API_URL = "/phynex/backend/api/vehicles/list.php";
+
+const map = L.map("vehicleMap", {
+    zoomControl: true
+}).setView([-1.286389, 36.817223], 6);
+
+L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+        attribution: "Tiles © Esri",
+        maxZoom: 19
+    }
+).addTo(map);
+
+L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    {
+        attribution: "Labels © Esri",
+        maxZoom: 19
+    }
+).addTo(map);
+
+const markerLayer = L.layerGroup().addTo(map);
+
+let vehicles = [];
+let visibleVehicles = [];
+let vehicleMarkers = new Map();
+let customerMarker = null;
+let routeLine = null;
+let customerPosition = null;
+
+/* ==========================================
+   MAP ICONS
+========================================== */
+
+const vehicleIcon = L.divIcon({
+    className: "",
+    html: '<div class="custom-marker"><span>🚗</span></div>',
+    iconSize: [36, 36],
+    iconAnchor: [18, 36]
+});
+
+const customerIcon = L.divIcon({
+    className: "",
+    html: '<div class="customer-marker"></div>',
+    iconSize: [25, 25],
+    iconAnchor: [12, 12]
+});
+
+/* ==========================================
+   HELPER FUNCTIONS
+========================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getVehicleId(vehicle) {
+    return String(vehicle.id ?? vehicle.vehicle_id ?? "");
+}
+
+function getVehicleName(vehicle) {
+    return [
+        vehicle.make,
+        vehicle.model
+    ].filter(Boolean).join(" ") || "Available Vehicle";
+}
+
+function getVehicleLocation(vehicle) {
+    return vehicle.location ||
+        vehicle.pickup_location ||
+        vehicle.address ||
+        vehicle.city ||
+        "Location not specified";
+}
+
+/*
+ * Supports full image URLs and relative paths returned
+ * by the PHYNEX PHP backend.
+ */
+
+function getVehicleImage(vehicle) {
+    const rawImage =
+        vehicle.image_path ||
+        vehicle.image_url ||
+        vehicle.image ||
+        vehicle.main_image ||
+        vehicle.photo ||
+        vehicle.vehicle_image;
+
+    if (!rawImage) return "";
+
+    const path = String(rawImage).trim();
+
+    if (/^https?:\/\//i.test(path)) {
+        return path;
+    }
+
+    if (path.startsWith("data:image/")) {
+        return path;
+    }
+
+    let cleanPath = path
+        .replace(/\\/g, "/")
+        .replace(/^\.\/+/, "")
+        .replace(/^\/+/, "");
+
+    if (cleanPath.startsWith("phynex/backend/")) {
+        return "/" + cleanPath;
+    }
+
+    if (cleanPath.startsWith("backend/")) {
+        return "/phynex/" + cleanPath;
+    }
+
+    if (cleanPath.startsWith("phynex/")) {
+        return "/" + cleanPath;
+    }
+
+    return "/phynex/backend/" +
+        cleanPath.split("/").map(encodeURIComponent).join("/");
+}
+
+function getVehiclePrice(vehicle) {
+    const price = Number(
+        vehicle.daily_rate ??
+        vehicle.price_per_day ??
+        vehicle.daily_price ??
+        vehicle.price ??
+        0
+    );
+
+    if (!Number.isFinite(price)) return "0";
+
+    return price.toLocaleString("en-KE");
+}
+
+function validCoordinates(vehicle) {
+    if (
+        vehicle.latitude === null ||
+        vehicle.longitude === null ||
+        vehicle.latitude === "" ||
+        vehicle.longitude === ""
+    ) {
+        return false;
+    }
+
+    const lat = Number(vehicle.latitude);
+    const lng = Number(vehicle.longitude);
+
+    return Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= -90 && lat <= 90 &&
+        lng >= -180 && lng <= 180 &&
+        !(lat === 0 && lng === 0);
+}
+
+function vehicleStatusIsPublic(vehicle) {
+    const status = String(vehicle.status || "").toLowerCase();
+
+    /*
+     * The public API should already return approved vehicles.
+     * This additionally excludes records that are explicitly
+     * pending, rejected, suspended or otherwise unavailable.
+     */
+
+    const excluded = [
+        "pending",
+        "rejected",
+        "suspended",
+        "deleted",
+        "draft",
+        "inactive"
+    ];
+
+    return !excluded.includes(status);
+}
+
+function getVehicleService(vehicle) {
+    return String(
+        vehicle.service_type ||
+        vehicle.drive_type ||
+        vehicle.service ||
+        ""
+    ).toLowerCase();
+}
+
+/* ==========================================
+   LOAD VEHICLES
+========================================== */
+
+async function loadVehicles() {
+    const list = document.getElementById("vehicleList");
+    const status = document.getElementById("mapStatus");
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "include",
+            cache: "no-store"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Could not load vehicles from the server."
+            );
+        }
+
+        const returnedVehicles = Array.isArray(result)
+            ? result
+            : result.vehicles ||
+              result.data?.vehicles ||
+              result.data ||
+              [];
+
+        if (!Array.isArray(returnedVehicles)) {
+            throw new Error(
+                result.message || "Unexpected vehicle response."
+            );
+        }
+
+        vehicles = returnedVehicles.filter(vehicleStatusIsPublic);
+
+        visibleVehicles = [...vehicles];
+
+        renderVehicles(visibleVehicles);
+        renderMarkers(visibleVehicles);
+
+        const mappedCount = vehicles.filter(validCoordinates).length;
+
+        status.textContent =
+            `${vehicles.length} approved vehicle(s) found. ` +
+            `${mappedCount} have saved GPS coordinates.`;
+
+    } catch (error) {
+        console.error("PHYNEX vehicle loading error:", error);
+
+        list.innerHTML = `
+            <div class="empty-state">
+                Unable to load vehicles.<br>
+                ${escapeHTML(error.message)}
+                <br><br>
+                Please refresh the page or try again.
+            </div>
+        `;
+
+        document.getElementById("vehicleCount").textContent =
+            "Unable to load";
+
+        status.textContent =
+            "Vehicle locations could not be loaded.";
+    }
+}
+
+/* ==========================================
+   RENDER VEHICLE CARDS
+========================================== */
+
+function renderVehicles(items) {
+    const list = document.getElementById("vehicleList");
+
+    document.getElementById("vehicleCount").textContent =
+        `${items.length} vehicle(s) found`;
+
+    if (!items.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                No approved vehicles match your search.
+                <br>
+                Try another location or vehicle type.
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = items.map(vehicle => {
+        const id = getVehicleId(vehicle);
+        const name = getVehicleName(vehicle);
+        const location = getVehicleLocation(vehicle);
+        const image = getVehicleImage(vehicle);
+        const hasGPS = validCoordinates(vehicle);
+
+        const year = vehicle.year || "Year not specified";
+
+        const type =
+            vehicle.vehicle_type ||
+            vehicle.type ||
+            "Vehicle";
+
+        const service =
+            vehicle.service_type ||
+            vehicle.drive_type ||
+            "";
+
+        return `
+            <article
+                class="vehicle-card"
+                data-vehicle-card="${escapeHTML(id)}"
+                tabindex="0"
+                role="button"
+                aria-label="Locate ${escapeHTML(name)}">
+
+                <div class="vehicle-image-wrap">
+                    ${
+                        image
+                        ? `
+                            <img
+                                class="vehicle-image"
+                                src="${escapeHTML(image)}"
+                                alt="${escapeHTML(name)}"
+                                loading="lazy"
+                                onerror="
+                                    this.onerror=null;
+                                    this.parentElement.innerHTML=
+                                    '<div class=&quot;image-fallback&quot;>Vehicle photo unavailable</div>';
+                                "
+                            >
+                        `
+                        : `
+                            <div class="image-fallback">
+                                No vehicle photo available
+                            </div>
+                        `
+                    }
+                </div>
+
+                <div class="vehicle-content">
+
+                    <h3>${escapeHTML(name)}</h3>
+
+                    <div class="vehicle-meta">
+                        <span>${escapeHTML(year)}</span>
+                        <span>${escapeHTML(type)}</span>
+                        ${service ? `<span>${escapeHTML(service.replace("_", " "))}</span>` : ""}
+                    </div>
+
+                    <p class="vehicle-location">
+                        📍 ${escapeHTML(location)}
+                    </p>
+
+                    <div class="vehicle-bottom">
+
+                        <div class="price">
+                            KSh ${getVehiclePrice(vehicle)}
+                            <small>/ day</small>
+                        </div>
+
+                        <div class="vehicle-buttons">
+
+                            <button
+                                class="btn btn-light"
+                                type="button"
+                                data-focus-car="${escapeHTML(id)}">
+                                Locate
+                            </button>
+
+                            <a
+                                class="btn btn-green"
+                                href="car-details.html?id=${encodeURIComponent(id)}">
+                                View Car
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <p style="font-size:10px;color:#718096;margin-top:12px;">
+                        ${
+                            hasGPS
+                            ? "GPS location available"
+                            : "GPS location not provided by owner"
+                        }
+                    </p>
+
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+/* ==========================================
+   CREATE MAP MARKERS
+========================================== */
+
+function renderMarkers(items) {
+    markerLayer.clearLayers();
+    vehicleMarkers.clear();
+
+    if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+    }
+
+    const bounds = [];
+
+    items.forEach(vehicle => {
+        if (!validCoordinates(vehicle)) return;
+
+        const lat = Number(vehicle.latitude);
+        const lng = Number(vehicle.longitude);
+        const id = getVehicleId(vehicle);
+        const name = getVehicleName(vehicle);
+
+        if (!id) return;
+
+        const marker = L.marker([lat, lng], {
+            icon: vehicleIcon
+        });
+
+        const popup = `
+            <div class="popup-content">
+
+                <h3>${escapeHTML(name)}</h3>
+
+                <p>
+                    📍 ${escapeHTML(getVehicleLocation(vehicle))}
+                </p>
+
+                <p>
+                    <strong>Price:</strong>
+                    KSh ${getVehiclePrice(vehicle)} / day
+                </p>
+
+                <button
+                    type="button"
+                    class="popup-directions"
+                    data-route-id="${escapeHTML(id)}">
+                    Get Directions
+                </button>
+
+                <br>
+
+                <a href="car-details.html?id=${encodeURIComponent(id)}">
+                    View Vehicle
+                </a>
+
+            </div>
+        `;
+
+        marker.bindPopup(popup);
+
+        marker.on("popupopen", event => {
+            const button = event.popup
+                .getElement()
+                .querySelector("[data-route-id]");
+
+            if (button) {
+                button.addEventListener("click", () => {
+                    getDirections(button.dataset.routeId);
+                });
+            }
+        });
+
+        marker.addTo(markerLayer);
+
+        vehicleMarkers.set(id, {
+            marker,
+            vehicle
+        });
+
+        bounds.push([lat, lng]);
+    });
+
+    if (bounds.length) {
+        map.fitBounds(bounds, {
+            padding: [40, 40],
+            maxZoom: 13
+        });
+
+        if (bounds.length === 1) {
+            map.setZoom(15);
+        }
+    } else {
+        map.setView([-1.286389, 36.817223], 6);
+    }
+}
+
+/* ==========================================
+   FOCUS ON SELECTED VEHICLE
+========================================== */
+
+function focusVehicle(id) {
+    const selected = vehicleMarkers.get(String(id));
+
+    if (!selected) {
+        alert(
+            "This vehicle does not have saved GPS coordinates yet. " +
+            "The owner needs to add its location."
+        );
+        return;
+    }
+
+    const marker = selected.marker;
+
+    map.flyTo(marker.getLatLng(), 17, {
+        animate: true,
+        duration: 1.5
+    });
+
+    setTimeout(() => {
+        marker.openPopup();
+    }, 1550);
+}
+
+/* ==========================================
+   CUSTOMER GPS LOCATION
+========================================== */
+
+function getCustomerLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(
+                new Error("Your browser does not support GPS location.")
+            );
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                resolve({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+            },
+            error => {
+                let message =
+                    "Unable to access your location.";
+
+                if (error.code === 1) {
+                    message =
+                        "Please allow location permission in your browser.";
+                } else if (error.code === 2) {
+                    message =
+                        "Your current location could not be determined.";
+                } else if (error.code === 3) {
+                    message =
+                        "Location request timed out. Try again.";
+                }
+
+                reject(new Error(message));
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+}
+
+/* ==========================================
+   SHOW CUSTOMER LOCATION
+========================================== */
+
+async function showMyLocation() {
+    const status = document.getElementById("mapStatus");
+
+    status.textContent = "Finding your current location...";
+
+    try {
+        customerPosition = await getCustomerLocation();
+
+        const point = [
+            customerPosition.latitude,
+            customerPosition.longitude
+        ];
+
+        if (customerMarker) {
+            customerMarker.setLatLng(point);
+        } else {
+            customerMarker = L.marker(point, {
+                icon: customerIcon
+            }).addTo(map);
+
+            customerMarker.bindPopup("Your current location");
+        }
+
+        map.flyTo(point, 16, {
+            duration: 1.3
+        });
+
+        customerMarker.openPopup();
+
+        status.textContent =
+            "Your current location has been found.";
+
+    } catch (error) {
+        status.textContent = error.message;
+        alert(error.message);
+    }
+}
+
+/* ==========================================
+   ROUTE TO SELECTED VEHICLE
+========================================== */
+
+async function getDirections(id) {
+    const selected = vehicleMarkers.get(String(id));
+
+    if (!selected) {
+        alert("Vehicle GPS coordinates are not available.");
+        return;
+    }
+
+    const vehicle = selected.vehicle;
+
+    const destinationLat = Number(vehicle.latitude);
+    const destinationLng = Number(vehicle.longitude);
+
+    const status = document.getElementById("mapStatus");
+
+    try {
+        status.textContent = "Getting your current location...";
+
+        customerPosition = await getCustomerLocation();
+
+        const startLat = customerPosition.latitude;
+        const startLng = customerPosition.longitude;
+
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+
+        if (customerMarker) {
+            map.removeLayer(customerMarker);
+        }
+
+        customerMarker = L.marker(
+            [startLat, startLng],
+            { icon: customerIcon }
+        ).addTo(map);
+
+        customerMarker.bindPopup("Your current location");
+
+        status.textContent = "Calculating driving route...";
+
+        const routeURL =
+            "https://router.project-osrm.org/route/v1/driving/" +
+            `${startLng},${startLat};${destinationLng},${destinationLat}` +
+            "?overview=full&geometries=geojson";
+
+        const response = await fetch(routeURL);
+
+        if (!response.ok) {
+            throw new Error(
+                "The route service is currently unavailable."
+            );
+        }
+
+        const routeResult = await response.json();
+
+        if (
+            routeResult.code !== "Ok" ||
+            !routeResult.routes ||
+            !routeResult.routes.length
+        ) {
+            throw new Error(
+                "No driving route was found for this location."
+            );
+        }
+
+        const route = routeResult.routes[0];
+
+        routeLine = L.geoJSON(route.geometry, {
+            style: {
+                color: "#087A45",
+                weight: 6,
+                opacity: 0.9
+            }
+        }).addTo(map);
+
+        const bounds = L.latLngBounds([
+            [startLat, startLng],
+            [destinationLat, destinationLng]
+        ]);
+
+        map.fitBounds(bounds, {
+            padding: [50, 50]
+        });
+
+        selected.marker.openPopup();
+
+        const distanceKm =
+            (route.distance / 1000).toFixed(1);
+
+        const durationMinutes =
+            Math.round(route.duration / 60);
+
+        status.textContent =
+            `Route found: ${distanceKm} km, approximately ${durationMinutes} minutes.`;
+
+        const openGoogleMaps = confirm(
+            `Route found!\n\n` +
+            `Distance: ${distanceKm} km\n` +
+            `Estimated driving time: ${durationMinutes} minutes\n\n` +
+            `Open Google Maps for navigation?`
+        );
+
+        if (openGoogleMaps) {
+            const googleURL =
+                "https://www.google.com/maps/dir/?api=1" +
+                `&origin=${startLat},${startLng}` +
+                `&destination=${destinationLat},${destinationLng}` +
+                "&travelmode=driving";
+
+            window.open(googleURL, "_blank", "noopener");
+        }
+
+    } catch (error) {
+        console.error("Route error:", error);
+
+        status.textContent = error.message;
+        alert(error.message);
+    }
+}
+
+/* ==========================================
+   VEHICLE CARD EVENTS
+========================================== */
+
+document.getElementById("vehicleList")
+    .addEventListener("click", event => {
+
+        const locateButton =
+            event.target.closest("[data-focus-car]");
+
+        if (locateButton) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            focusVehicle(locateButton.dataset.focusCar);
+            return;
+        }
+
+        if (event.target.closest("a")) return;
+
+        const card =
+            event.target.closest("[data-vehicle-card]");
+
+        if (card) {
+            focusVehicle(card.dataset.vehicleCard);
+        }
+    });
+
+document.getElementById("vehicleList")
+    .addEventListener("keydown", event => {
+
+        if (
+            event.key !== "Enter" &&
+            event.key !== " "
+        ) return;
+
+        const card =
+            event.target.closest("[data-vehicle-card]");
+
+        if (card && event.target === card) {
+            event.preventDefault();
+            focusVehicle(card.dataset.vehicleCard);
+        }
+    });
+
+/* ==========================================
+   MAP BUTTONS
+========================================== */
+
+document.getElementById("myLocationButton")
+    .addEventListener("click", showMyLocation);
+
+document.getElementById("showAllButton")
+    .addEventListener("click", () => {
+
+        const points = [];
+
+        vehicleMarkers.forEach(item => {
+            points.push(item.marker.getLatLng());
+        });
+
+        if (points.length) {
+            map.fitBounds(L.latLngBounds(points), {
+                padding: [40, 40],
+                maxZoom: 13
+            });
+        } else {
+            alert(
+                "No vehicles currently have saved GPS coordinates."
+            );
+        }
+    });
+
+/* ==========================================
+   SEARCH FILTERS
+========================================== */
+
+document.getElementById("searchForm")
+    .addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const location = document
+            .getElementById("locationFilter")
+            .value.trim().toLowerCase();
+
+        const type = document
+            .getElementById("typeFilter")
+            .value.toLowerCase();
+
+        const service = document
+            .getElementById("serviceFilter")
+            .value.toLowerCase();
+
+        visibleVehicles = vehicles.filter(vehicle => {
+
+            const vehicleLocation =
+                getVehicleLocation(vehicle).toLowerCase();
+
+            const vehicleType = String(
+                vehicle.vehicle_type ||
+                vehicle.type ||
+                ""
+            ).toLowerCase();
+
+            const vehicleService =
+                getVehicleService(vehicle);
+
+            const locationMatch =
+                !location ||
+                vehicleLocation.includes(location);
+
+            const typeMatch =
+                !type ||
+                vehicleType.includes(type);
+
+            const serviceMatch =
+                !service ||
+                vehicleService.includes(service);
+
+            return locationMatch &&
+                typeMatch &&
+                serviceMatch;
+        });
+
+        renderVehicles(visibleVehicles);
+        renderMarkers(visibleVehicles);
+
+        document.getElementById("mapStatus").textContent =
+            `${visibleVehicles.length} vehicle(s) match your search.`;
+    });
+
+/* ==========================================
+   INITIALISE PAGE
+========================================== */
+
+loadVehicles();
+
+/* Ensure Leaflet calculates the correct size
+   after the page has finished rendering. */
+
+window.addEventListener("load", () => {
+    setTimeout(() => map.invalidateSize(), 250);
+});
+
+</script>
+
+</body>
+</html>

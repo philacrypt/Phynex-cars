@@ -15,6 +15,10 @@ $location = trim((string)($_POST['location'] ?? ''));
 $rate = filter_var($_POST['daily_rate'] ?? null, FILTER_VALIDATE_FLOAT);
 $description = trim((string)($_POST['description'] ?? ''));
 
+// Map coordinates
+$latitude = filter_var($_POST['latitude'] ?? null, FILTER_VALIDATE_FLOAT);
+$longitude = filter_var($_POST['longitude'] ?? null, FILTER_VALIDATE_FLOAT);
+
 $allowedTypes = ['sedan', 'suv', 'luxury', 'van', 'pickup', 'hatchback'];
 $allowedServices = ['self_drive', 'chauffeur'];
 
@@ -28,6 +32,21 @@ if (
     json_response([
         'success' => false,
         'message' => 'Complete all required vehicle fields with valid values.'
+    ], 422);
+}
+
+// Validate map coordinates
+if (
+    $latitude === false ||
+    $longitude === false ||
+    $latitude === null ||
+    $longitude === null ||
+    $latitude < -90 || $latitude > 90 ||
+    $longitude < -180 || $longitude > 180
+) {
+    json_response([
+        'success' => false,
+        'message' => 'Please select a valid vehicle location on the map.'
     ], 422);
 }
 
@@ -90,9 +109,22 @@ $imagePath = 'uploads/vehicles/' . $filename;
 try {
     $stmt = $pdo->prepare(
         "INSERT INTO vehicles
-        (owner_id, make, model, year, vehicle_type, service_type,
-         location, daily_rate, description, image_path, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+        (
+            owner_id,
+            make,
+            model,
+            year,
+            vehicle_type,
+            service_type,
+            location,
+            latitude,
+            longitude,
+            daily_rate,
+            description,
+            image_path,
+            status
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
     );
 
     $stmt->execute([
@@ -103,6 +135,8 @@ try {
         $type,
         $service,
         $location,
+        $latitude,
+        $longitude,
         $rate,
         $description,
         $imagePath

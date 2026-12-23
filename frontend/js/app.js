@@ -2,6 +2,7 @@
    PHYNEX CARS
    COMPLETE SHARED FRONTEND JAVASCRIPT
    CUSTOMER | OWNER | ADMIN
+   VEHICLE AVAILABILITY | BOOKINGS | MAPS
 ========================================================= */
 
 "use strict";
@@ -111,7 +112,11 @@ function formatDate(value) {
     if (!value) return "—";
 
     const date = new Date(
-        String(value).replace(" ", "T")
+        String(value).replace(" ", "T") + (
+            /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+                ? "T00:00:00"
+                : ""
+        )
     );
 
     if (Number.isNaN(date.getTime())) {
@@ -120,9 +125,38 @@ function formatDate(value) {
 
     return date.toLocaleDateString("en-KE", {
         day: "numeric",
-        month: "short",
+        month: "long",
         year: "numeric"
     });
+
+}
+
+function getCoordinates(vehicle) {
+
+    const latitude = Number(
+        vehicle.latitude ?? vehicle.lat
+    );
+
+    const longitude = Number(
+        vehicle.longitude ?? vehicle.lng ?? vehicle.lon
+    );
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180 ||
+        (latitude === 0 && longitude === 0)
+    ) {
+        return null;
+    }
+
+    return {
+        latitude,
+        longitude
+    };
 
 }
 
@@ -134,19 +168,78 @@ function vehicleImageUrl(imagePath) {
 
     if (!imagePath) return "";
 
-    const path = String(imagePath)
-        .replace(/^\/+/, "")
-        .replace(/^backend\//, "");
+    const original = String(imagePath).trim();
 
-    return `/phynex/backend/${path
+    if (/^(https?:\/\/|data:image\/)/i.test(original)) {
+        return original;
+    }
+
+    let path = original
+        .replace(/\\/g, "/")
+        .replace(/^\.\/+/, "")
+        .replace(/^\/+/, "");
+
+    if (path.startsWith("phynex/backend/")) {
+        path = path.substring("phynex/backend/".length);
+    } else if (path.startsWith("backend/")) {
+        path = path.substring("backend/".length);
+    } else if (path.startsWith("phynex/")) {
+        path = path.substring("phynex/".length);
+    }
+
+    return "/phynex/backend/" + path
         .split("/")
         .map(encodeURIComponent)
-        .join("/")}`;
+        .join("/");
 
 }
 
 /* =========================================================
-   5. PROFESSIONAL VEHICLE CARDS
+   5. VEHICLE AVAILABILITY
+========================================================= */
+
+function vehicleAvailability(v) {
+
+    const isBooked = Number(v.is_booked) === 1;
+
+    if (isBooked) {
+
+        return `
+            <div class="vehicle-availability booked">
+
+                <i class="fas fa-calendar-xmark"></i>
+
+                <div>
+                    <strong>Currently Booked</strong>
+
+                    <span>
+                        Booked until ${formatDate(v.booked_until)}
+                    </span>
+                </div>
+
+            </div>
+        `;
+
+    }
+
+    return `
+        <div class="vehicle-availability available">
+
+            <i class="fas fa-circle-check"></i>
+
+            <div>
+                <strong>Available</strong>
+
+                <span>Ready for booking</span>
+            </div>
+
+        </div>
+    `;
+
+}
+
+/* =========================================================
+   6. PROFESSIONAL VEHICLE CARDS
 ========================================================= */
 
 function vehicleCard(v) {
@@ -179,11 +272,19 @@ function vehicleCard(v) {
         ? "Chauffeur"
         : "Self-drive";
 
+    const isBooked = Number(v.is_booked) === 1;
+
     return `
         <article class="vehicle-card">
 
             <div class="vehicle-photo">
+
                 ${image}
+
+                <span class="vehicle-status-badge ${isBooked ? "booked" : "available"}">
+                    ${isBooked ? "BOOKED" : "AVAILABLE"}
+                </span>
+
             </div>
 
             <div class="vehicle-info">
@@ -220,6 +321,8 @@ function vehicleCard(v) {
 
                 </div>
 
+                ${vehicleAvailability(v)}
+
                 <div class="vehicle-bottom">
 
                     <div class="vehicle-price">
@@ -245,7 +348,7 @@ function vehicleCard(v) {
 }
 
 /* =========================================================
-   6. PUBLIC VEHICLE LIST
+   7. PUBLIC VEHICLE LIST
 ========================================================= */
 
 async function loadVehicles() {
@@ -302,7 +405,7 @@ async function loadVehicles() {
 }
 
 /* =========================================================
-   7. COMPACT PROFESSIONAL VEHICLE DETAILS
+   8. VEHICLE DETAILS AND LOCATION MAP
 ========================================================= */
 
 async function loadVehicleDetails() {
@@ -321,7 +424,7 @@ async function loadVehicleDetails() {
 
         target.innerHTML = `
             <div class="notice error">
-                No vehicle was selected.
+                No vehicle was selected. Return to Explore Cars and select a vehicle.
             </div>
         `;
 
@@ -347,6 +450,8 @@ async function loadVehicleDetails() {
                 "Vehicle details could not be found."
             );
         }
+
+        const coordinates = getCoordinates(v);
 
         const image = v.image_path
             ? `
@@ -378,65 +483,116 @@ async function loadVehicleDetails() {
 
         const service =
             v.service_type === "chauffeur"
-                ? "Chauffeur"
+                ? "Chauffeur service"
                 : "Self-drive";
+
+        const mapSection = coordinates
+            ? `
+                <section class="vehicle-location-section">
+
+                    <div class="vehicle-section-heading">
+                        <h3>
+                            <i class="fas fa-location-dot"></i>
+                            Vehicle location
+                        </h3>
+
+                        <p>
+                            View the vehicle's registered pickup location.
+                        </p>
+                    </div>
+
+                    <div id="vehicleDetailsMap"></div>
+
+                    <a
+                        class="vehicle-directions-button"
+                        href="https://www.google.com/maps/dir/?api=1&destination=${coordinates.latitude},${coordinates.longitude}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <i class="fas fa-route"></i>
+                        Get directions to vehicle
+                    </a>
+
+                </section>
+            `
+            : `
+                <section class="vehicle-location-section">
+
+                    <h3>
+                        <i class="fas fa-location-dot"></i>
+                        Vehicle location
+                    </h3>
+
+                    <p>
+                        ${safe(v.location || "Location information unavailable")}
+                    </p>
+
+                    <div class="location-unavailable">
+                        <i class="fas fa-map"></i>
+                        <span>
+                            Exact GPS coordinates have not been provided for this vehicle.
+                        </span>
+                    </div>
+
+                </section>
+            `;
 
         target.innerHTML = `
 
-            <div class="vehicle-detail-layout">
+            <div class="vehicle-details">
 
-                <div class="vehicle-detail-gallery">
-                    ${image}
-                </div>
+                <div class="vehicle-detail-layout">
 
-                <div class="vehicle-detail-content">
+                    <div class="vehicle-detail-gallery">
+                        ${image}
+                    </div>
 
-                    <div class="vehicle-detail-title">
+                    <div class="vehicle-detail-content">
 
-                        <div>
-                            <h2>
-                                ${safe(v.make)}
-                                ${safe(v.model)}
-                            </h2>
+                        <div class="vehicle-detail-title">
 
-                            <span class="vehicle-detail-year">
-                                ${safe(v.year)}
+                            <div>
+                                <h2>
+                                    ${safe(v.make)}
+                                    ${safe(v.model)}
+                                </h2>
+
+                                <span class="vehicle-detail-year">
+                                    ${safe(v.year)}
+                                </span>
+                            </div>
+
+                            <span class="vehicle-condition">
+                                ${safe(v.condition || "Good condition")}
                             </span>
+
                         </div>
 
-                        <span class="vehicle-condition">
-                            ${safe(v.condition || "Good condition")}
-                        </span>
+                        <p class="vehicle-detail-description">
+                            ${safe(
+                                v.description ||
+                                "No additional description provided."
+                            )}
+                        </p>
 
-                    </div>
+                        <div class="vehicle-detail-meta">
 
-                    <p class="vehicle-detail-description">
-                        ${safe(
-                            v.description ||
-                            "No additional description provided."
-                        )}
-                    </p>
+                            <span>
+                                <i class="fas fa-map-marker-alt"></i>
+                                ${safe(v.location || "Kenya")}
+                            </span>
 
-                    <div class="vehicle-detail-meta">
+                            <span>
+                                <i class="fas fa-car"></i>
+                                ${safe(v.vehicle_type || "Vehicle")}
+                            </span>
 
-                        <span>
-                            <i class="fas fa-map-marker-alt"></i>
-                            ${safe(v.location || "Kenya")}
-                        </span>
+                            <span>
+                                <i class="fas fa-user"></i>
+                                ${safe(service)}
+                            </span>
 
-                        <span>
-                            <i class="fas fa-car"></i>
-                            ${safe(v.vehicle_type || "Vehicle")}
-                        </span>
-
-                        <span>
-                            <i class="fas fa-user"></i>
-                            ${service}
-                        </span>
-
-                    </div>
-
-                    <div class="vehicle-detail-bottom">
+                        </div>
 
                         <div class="vehicle-detail-price">
                             <strong>${money(v.daily_rate)}</strong>
@@ -444,7 +600,7 @@ async function loadVehicleDetails() {
                         </div>
 
                         <a
-                            class="action-btn"
+                            class="vehicle-book-button"
                             href="booking.html?vehicle_id=${encodeURIComponent(v.id)}"
                         >
                             Continue to booking
@@ -455,9 +611,107 @@ async function loadVehicleDetails() {
 
                 </div>
 
+                <section class="vehicle-specifications-section">
+
+                    <h3>Vehicle specifications</h3>
+
+                    <div class="vehicle-specifications">
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-calendar"></i>
+                            <small>Year</small>
+                            <strong>${safe(v.year || "—")}</strong>
+                        </div>
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-car-side"></i>
+                            <small>Vehicle type</small>
+                            <strong>${safe(v.vehicle_type || "—")}</strong>
+                        </div>
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-gears"></i>
+                            <small>Transmission</small>
+                            <strong>${safe(v.transmission || "—")}</strong>
+                        </div>
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-gas-pump"></i>
+                            <small>Fuel type</small>
+                            <strong>${safe(v.fuel_type || "—")}</strong>
+                        </div>
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-users"></i>
+                            <small>Seats</small>
+                            <strong>${safe(v.seats || "—")}</strong>
+                        </div>
+
+                        <div class="vehicle-specification">
+                            <i class="fas fa-user-check"></i>
+                            <small>Service</small>
+                            <strong>${safe(service)}</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                ${mapSection}
+
+                <div class="vehicle-detail-notice">
+                    <i class="fas fa-shield-halved"></i>
+                    Review the rental terms and booking details before confirming your reservation.
+                </div>
+
             </div>
 
         `;
+
+        if (coordinates && typeof L !== "undefined") {
+
+            const mapElement = document.getElementById(
+                "vehicleDetailsMap"
+            );
+
+            if (mapElement) {
+
+                const map = L.map(mapElement, {
+                    scrollWheelZoom: false
+                }).setView(
+                    [
+                        coordinates.latitude,
+                        coordinates.longitude
+                    ],
+                    15
+                );
+
+                L.tileLayer(
+                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    {
+                        attribution: "Tiles © Esri",
+                        maxZoom: 19
+                    }
+                ).addTo(map);
+
+                L.marker([
+                    coordinates.latitude,
+                    coordinates.longitude
+                ])
+                .addTo(map)
+                .bindPopup(`
+                    <strong>${safe(v.make)} ${safe(v.model)}</strong><br>
+                    ${safe(v.location || "Vehicle pickup location")}
+                `)
+                .openPopup();
+
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 200);
+
+            }
+
+        }
 
     } catch (error) {
 
@@ -472,7 +726,7 @@ async function loadVehicleDetails() {
 }
 
 /* =========================================================
-   8. AUTHENTICATION AND FORMS
+   9. AUTHENTICATION AND FORMS
 ========================================================= */
 
 async function initForms() {
@@ -665,10 +919,13 @@ async function initForms() {
             event.preventDefault();
 
             const message = form.querySelector("[data-message]");
+            const button = form.querySelector('[type="submit"]');
 
             const data = Object.fromEntries(
                 new FormData(form)
             );
+
+            if (button) button.disabled = true;
 
             try {
 
@@ -693,6 +950,10 @@ async function initForms() {
                     error.message,
                     "error"
                 );
+
+            } finally {
+
+                if (button) button.disabled = false;
 
             }
 
@@ -827,7 +1088,7 @@ async function initForms() {
 }
 
 /* =========================================================
-   9. OWNER VEHICLE MANAGEMENT
+   10. OWNER VEHICLE MANAGEMENT
 ========================================================= */
 
 async function loadOwnerVehicles() {
@@ -922,7 +1183,7 @@ async function loadOwnerVehicles() {
 }
 
 /* =========================================================
-   10. BOOKING MANAGEMENT / HISTORY
+   11. BOOKING MANAGEMENT / HISTORY
 ========================================================= */
 
 async function loadBookings() {
@@ -937,13 +1198,16 @@ async function loadBookings() {
     `;
 
     try {
+
         const result = await api("bookings/list.php");
         const bookings = result.bookings || [];
 
         if (!bookings.length) {
+
             target.innerHTML = `
                 <div class="empty-state">No bookings have been recorded.</div>
             `;
+
             return;
         }
 
@@ -1005,10 +1269,14 @@ async function loadBookings() {
         `;
 
         if (isAdmin) {
+
             target.querySelectorAll("[data-booking-status]").forEach(button => {
+
                 button.addEventListener("click", async () => {
+
                     const bookingId = button.dataset.bookingId;
                     const status = button.dataset.bookingStatus;
+
                     const labels = {
                         confirmed: "approve",
                         rejected: "reject",
@@ -1022,6 +1290,7 @@ async function loadBookings() {
                     button.disabled = true;
 
                     try {
+
                         const response = await api("bookings/update-status.php", {
                             method: "POST",
                             body: JSON.stringify({
@@ -1031,26 +1300,35 @@ async function loadBookings() {
                         });
 
                         alert(response.message || "Booking updated successfully.");
+
                         await loadBookings();
                         await loadAdminStats();
+
                     } catch (error) {
-                        alert(error.message || "Could not update booking.");
+
+                        alert(error.message);
                         button.disabled = false;
+
                     }
+
                 });
+
             });
+
         }
 
     } catch (error) {
+
         target.innerHTML = `
             <div class="notice error">${safe(error.message)}</div>
         `;
+
     }
 
 }
 
 /* =========================================================
-   11. ADMIN STATISTICS
+   12. ADMIN STATISTICS
 ========================================================= */
 
 async function loadAdminStats() {
@@ -1066,6 +1344,10 @@ async function loadAdminStats() {
         const result = await api("admin/stats.php");
 
         const s = result.stats;
+
+        if (!s) {
+            throw new Error("Statistics were not returned by the server.");
+        }
 
         const cards = [
             ["Total Users", s.users, "fa-users"],
@@ -1090,8 +1372,8 @@ async function loadAdminStats() {
 
                     <h3>
                         ${typeof value === "string" && value.startsWith("KES")
-    ? safe(value)
-    : Number(value || 0).toLocaleString("en-KE")}
+                            ? safe(value)
+                            : Number(value || 0).toLocaleString("en-KE")}
                     </h3>
 
                     <p>${label}</p>
@@ -1114,7 +1396,7 @@ async function loadAdminStats() {
 }
 
 /* =========================================================
-   12. ADMIN VEHICLE MANAGEMENT
+   13. ADMIN VEHICLE MANAGEMENT
 ========================================================= */
 
 async function loadAdminVehicles() {
@@ -1281,7 +1563,7 @@ async function loadAdminVehicles() {
 }
 
 /* =========================================================
-   13. ADMIN USER MANAGEMENT
+   14. ADMIN USER MANAGEMENT
 ========================================================= */
 
 async function loadAdminUsers() {
@@ -1471,7 +1753,7 @@ async function loadAdminUsers() {
 }
 
 /* =========================================================
-   14. ADMIN USER SEARCH
+   15. ADMIN USER SEARCH
 ========================================================= */
 
 function setupAdminUserSearch() {
@@ -1496,7 +1778,7 @@ function setupAdminUserSearch() {
 }
 
 /* =========================================================
-   15. ADMIN OWNER MANAGEMENT
+   16. ADMIN OWNER MANAGEMENT
 ========================================================= */
 
 async function loadAdminOwners() {
@@ -1598,7 +1880,7 @@ async function loadAdminOwners() {
 }
 
 /* =========================================================
-   16. ADMIN REPORTS
+   17. ADMIN REPORTS
 ========================================================= */
 
 async function loadAdminReports() {
@@ -1689,7 +1971,7 @@ async function loadAdminReports() {
 }
 
 /* =========================================================
-   17. BOOKING DATE SETUP
+   18. BOOKING DATE SETUP
 ========================================================= */
 
 function setupBookingDates() {
@@ -1730,7 +2012,7 @@ function setupBookingDates() {
 
         pickup.addEventListener("change", () => {
 
-            dropoff.min = pickup.value;
+            dropoff.min = pickup.value || local;
 
             if (
                 dropoff.value &&
@@ -1746,7 +2028,7 @@ function setupBookingDates() {
 }
 
 /* =========================================================
-   18. ADMIN SIDEBAR NAVIGATION
+   19. ADMIN SIDEBAR NAVIGATION
 ========================================================= */
 
 function setupAdminNavigation() {
@@ -1774,7 +2056,381 @@ function setupAdminNavigation() {
 }
 
 /* =========================================================
-   19. INITIALIZE PHYNEX APPLICATION
+   20. VEHICLE DETAILS STYLES
+========================================================= */
+
+function addVehicleDetailsStyles() {
+
+    if (document.getElementById("phynex-details-styles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "phynex-details-styles";
+
+    style.textContent = `
+        .vehicle-details {
+            width: 100%;
+        }
+
+        .vehicle-detail-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        .vehicle-detail-gallery {
+            min-width: 0;
+            height: 380px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border-radius: 15px;
+        }
+
+        .vehicle-detail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .vehicle-detail-fallback {
+            width: 100%;
+            height: 100%;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .vehicle-detail-fallback i {
+            font-size: 48px;
+            color: #078b3c;
+        }
+
+        .vehicle-detail-content {
+            min-width: 0;
+        }
+
+        .vehicle-detail-title {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .vehicle-detail-title h2 {
+            margin: 0 0 8px;
+            font-size: clamp(24px, 3vw, 31px);
+            font-weight: 900;
+            color: #101c2c;
+        }
+
+        .vehicle-detail-year {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .vehicle-condition {
+            background: #eaf8ef;
+            color: #078b3c;
+            border-radius: 30px;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .vehicle-detail-description {
+            color: #64748b;
+            line-height: 1.8;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+
+        .vehicle-detail-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            padding: 18px 0;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .vehicle-detail-meta span {
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .vehicle-detail-meta i {
+            color: #078b3c;
+            width: 22px;
+        }
+
+        .vehicle-detail-price {
+            margin: 22px 0;
+            color: #078b3c;
+        }
+
+        .vehicle-detail-price strong {
+            font-size: 29px;
+            font-weight: 900;
+        }
+
+        .vehicle-detail-price small {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .vehicle-book-button,
+        .vehicle-directions-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 20px;
+            background: #078b3c;
+            color: #fff !important;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+            border: 0;
+        }
+
+        .vehicle-book-button {
+            width: 100%;
+        }
+
+        .vehicle-book-button:hover,
+        .vehicle-directions-button:hover {
+            background: #006d30;
+        }
+
+        .vehicle-specifications-section,
+        .vehicle-location-section {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .vehicle-specifications-section h3,
+        .vehicle-location-section h3 {
+            margin: 0 0 18px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #101c2c;
+        }
+
+        .vehicle-specifications {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .vehicle-specification {
+            padding: 17px;
+            border: 1px solid #e5e7eb;
+            background: #f8fafc;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .vehicle-specification i {
+            display: block;
+            color: #078b3c;
+            margin-bottom: 12px;
+        }
+
+        .vehicle-specification small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 7px;
+            font-size: 11px;
+        }
+
+        .vehicle-specification strong {
+            display: block;
+            color: #101c2c;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .vehicle-section-heading p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -8px;
+        }
+
+        #vehicleDetailsMap {
+            height: 350px;
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .vehicle-directions-button {
+            margin-top: 15px;
+        }
+
+        .location-unavailable {
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .location-unavailable i {
+            color: #078b3c;
+            font-size: 22px;
+        }
+
+        .vehicle-detail-notice {
+            margin-top: 30px;
+            padding: 17px;
+            background: #f0fdf4;
+            color: #166534;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .vehicle-detail-notice i {
+            margin-right: 7px;
+        }
+
+        @media (max-width: 760px) {
+            .vehicle-detail-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .vehicle-detail-gallery {
+                height: 280px;
+            }
+
+            .vehicle-specifications {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #vehicleDetailsMap {
+                height: 280px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .vehicle-specifications {
+                grid-template-columns: 1fr;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+}
+
+/* =========================================================
+   21. VEHICLE AVAILABILITY STYLES
+========================================================= */
+
+function addVehicleAvailabilityStyles() {
+
+    if (document.getElementById("phynex-availability-styles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "phynex-availability-styles";
+
+    style.textContent = `
+
+        .vehicle-photo {
+            position: relative;
+        }
+
+        .vehicle-status-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            z-index: 2;
+        }
+
+        .vehicle-status-badge.available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .vehicle-status-badge.booked {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .vehicle-availability {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 9px;
+        }
+
+        .vehicle-availability.available {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .vehicle-availability.booked {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+        }
+
+        .vehicle-availability > i {
+            font-size: 20px;
+        }
+
+        .vehicle-availability div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .vehicle-availability strong {
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .vehicle-availability span {
+            font-size: 11px;
+        }
+
+    `;
+
+    document.head.appendChild(style);
+
+}
+
+/* =========================================================
+   22. INITIALIZE PHYNEX APPLICATION
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -1782,6 +2438,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("[data-year]").forEach(element => {
         element.textContent = new Date().getFullYear();
     });
+
+    addVehicleDetailsStyles();
+    addVehicleAvailabilityStyles();
 
     await initForms();
 

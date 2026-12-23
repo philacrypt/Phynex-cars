@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/../_init.php';
 
 require_method('GET');
@@ -25,7 +27,7 @@ if (!empty($_GET['service'])) {
     $params[] = trim($_GET['service']);
 }
 
-// FETCH APPROVED VEHICLES
+// FETCH APPROVED VEHICLES AND CURRENT BOOKING STATUS
 $sql = "
     SELECT
         v.id,
@@ -36,18 +38,47 @@ $sql = "
         v.vehicle_type,
         v.service_type,
         v.location,
+        v.latitude,
+        v.longitude,
         v.daily_rate,
         v.image_path,
-        v.description
+        v.description,
+
+        (
+            SELECT MAX(b.dropoff_date)
+            FROM bookings b
+            WHERE b.vehicle_id = v.id
+              AND b.status IN ('pending', 'confirmed')
+              AND b.pickup_date <= CURRENT_DATE()
+              AND b.dropoff_date > CURRENT_DATE()
+        ) AS booked_until,
+
+        CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM bookings b
+                WHERE b.vehicle_id = v.id
+                  AND b.status IN ('pending', 'confirmed')
+                  AND b.pickup_date <= CURRENT_DATE()
+                  AND b.dropoff_date > CURRENT_DATE()
+            )
+            THEN 1
+            ELSE 0
+        END AS is_booked
+
     FROM vehicles v
+
     WHERE " . implode(' AND ', $where) . "
+
     ORDER BY v.created_at DESC
 ";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
+$vehicles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 json_response([
     'success' => true,
-    'vehicles' => $stmt->fetchAll()
+    'vehicles' => $vehicles
 ]);

@@ -1,4 +1,494 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#078b3c"><title>Vehicle Details | PHYNEX CARS</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pages.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></head><body><header class="navbar"><a href="index.html" class="logo">PHYNEX <span>CARS</span><small>RENT · DRIVE · EXPLORE</small></a><nav><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore-cars.html">Cars</a></li><li><a href="about.html">About</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="contact.html">Contact</a></li></ul></nav><div class="nav-actions"><a href="login.html" class="sign-in">Sign In</a><a href="register.html" class="register-btn">Register</a></div></header><main class="page-shell"><div class="page-wrap">
-<div class="page-heading"><h1>Vehicle details</h1><p>Review the vehicle information before requesting a booking.</p></div>
-<section class="panel" data-vehicle-details><div class="empty-state">Loading vehicle details…</div></section>
-</div></main><footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a href="index.html" class="footer-logo">PHYNEX <span>CARS</span></a><p>Car rental and chauffeur services built around your journey across Kenya.</p></div><div class="footer-column"><h3>Explore</h3><ul><li><a href="index.html">Home</a></li><li><a href="explore-cars.html">Browse Cars</a></li><li><a href="about.html">About</a></li></ul></div><div class="footer-column"><h3>Account</h3><ul><li><a href="login.html">Sign In</a></li><li><a href="register.html">Register</a></li><li><a href="customer/dashboard.html">My Dashboard</a></li></ul></div><div class="footer-column"><h3>Support</h3><ul><li><a href="contact.html">Contact</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div></div><div class="footer-divider"></div><div class="footer-bottom"><p>© <span data-year></span> PHYNEX CARS. All rights reserved.</p><p>Made for journeys across Kenya 🇰🇪</p></div></footer><script src="js/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#078b3c">
+
+    <meta name="description" content="View vehicle photos, specifications, rental prices and locations on PHYNEX CARS.">
+
+    <title>Vehicle Details | PHYNEX CARS</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pages.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        :root {
+            --phynex-green: #078b3c;
+            --phynex-dark: #101c2c;
+            --phynex-muted: #64748b;
+            --phynex-border: #e5e7eb;
+            --phynex-background: #f7f9f8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--phynex-background);
+            color: var(--phynex-dark);
+        }
+
+        .details-page {
+            width: min(1180px, 94%);
+            margin: 35px auto 75px;
+        }
+
+        .details-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--phynex-dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: var(--phynex-green);
+        }
+
+        .details-breadcrumb {
+            font-size: 13px;
+            color: var(--phynex-muted);
+        }
+
+        .details-heading {
+            margin-bottom: 25px;
+        }
+
+        .details-heading h1 {
+            font-size: clamp(26px, 4vw, 38px);
+            font-weight: 900;
+            margin: 0 0 8px;
+            letter-spacing: -1.2px;
+        }
+
+        .details-heading p {
+            color: var(--phynex-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .details-panel {
+            background: #fff;
+            border: 1px solid var(--phynex-border);
+            border-radius: 18px;
+            padding: 25px;
+            min-height: 350px;
+            box-shadow: 0 8px 30px rgba(16, 28, 44, .045);
+        }
+
+        .details-panel img {
+            max-width: 100%;
+        }
+
+        .details-panel h2,
+        .details-panel h3 {
+            color: var(--phynex-dark);
+        }
+
+        .details-panel button,
+        .details-panel a {
+            cursor: pointer;
+        }
+
+        .details-panel button,
+        .details-panel .primary-button,
+        .details-panel .book-button {
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .details-panel .primary-button,
+        .details-panel .book-button,
+        .details-panel a.book-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            background: var(--phynex-green);
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 22px;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .details-panel .primary-button:hover,
+        .details-panel .book-button:hover,
+        .details-panel a.book-button:hover {
+            background: #006d30;
+        }
+
+        .details-panel #vehicleMap,
+        .details-panel .vehicle-map,
+        .details-panel [data-vehicle-map] {
+            width: 100%;
+            min-height: 300px;
+            height: 350px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 15px;
+            z-index: 1;
+        }
+
+        .details-panel .vehicle-gallery,
+        .details-panel .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .details-panel .vehicle-gallery img,
+        .details-panel .gallery img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #f1f5f9;
+        }
+
+        .details-panel .vehicle-gallery img:first-child,
+        .details-panel .gallery img:first-child {
+            grid-column: 1 / -1;
+            height: 390px;
+        }
+
+        .details-panel .vehicle-specifications,
+        .details-panel .specifications {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .details-panel .specification,
+        .details-panel .spec-item {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid var(--phynex-border);
+            border-radius: 12px;
+        }
+
+        .details-panel .specification small,
+        .details-panel .spec-item small {
+            display: block;
+            color: var(--phynex-muted);
+            margin-bottom: 6px;
+        }
+
+        .details-panel .specification strong,
+        .details-panel .spec-item strong {
+            font-size: 14px;
+        }
+
+        .details-panel .price,
+        .details-panel .vehicle-price {
+            color: var(--phynex-green);
+            font-weight: 900;
+        }
+
+        .details-loading {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--phynex-muted);
+            gap: 15px;
+        }
+
+        .details-loading i {
+            color: var(--phynex-green);
+            font-size: 32px;
+        }
+
+        .details-note {
+            margin-top: 22px;
+            padding: 17px;
+            border-radius: 12px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .details-trust {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px;
+            border: 1px solid var(--phynex-border);
+            border-radius: 13px;
+            background: #fff;
+        }
+
+        .trust-item i {
+            color: var(--phynex-green);
+            font-size: 20px;
+        }
+
+        .trust-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .trust-item span {
+            display: block;
+            color: var(--phynex-muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 700px) {
+            .details-page {
+                width: 92%;
+                margin-top: 22px;
+            }
+
+            .details-panel {
+                padding: 15px;
+                border-radius: 14px;
+            }
+
+            .details-panel .vehicle-gallery,
+            .details-panel .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .details-panel .vehicle-gallery img,
+            .details-panel .gallery img,
+            .details-panel .vehicle-gallery img:first-child,
+            .details-panel .gallery img:first-child {
+                height: 230px;
+                grid-column: auto;
+            }
+
+            .details-panel .vehicle-specifications,
+            .details-panel .specifications {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .details-trust {
+                grid-template-columns: 1fr;
+            }
+
+            .details-panel #vehicleMap,
+            .details-panel .vehicle-map,
+            .details-panel [data-vehicle-map] {
+                height: 280px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .details-panel .vehicle-specifications,
+            .details-panel .specifications {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+        <a href="index.html" class="logo">
+            PHYNEX <span>CARS</span>
+            <small>RENT · DRIVE · EXPLORE</small>
+        </a>
+
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="explore-cars.html">Cars</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="how-it-works.html">How It Works</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="login.html" class="sign-in">Sign In</a>
+            <a href="register.html" class="register-btn">Register</a>
+        </div>
+    </header>
+
+
+    <!-- VEHICLE DETAILS -->
+    <main class="details-page">
+
+        <div class="details-topbar">
+            <a href="explore-cars.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to cars
+            </a>
+
+            <span class="details-breadcrumb">
+                PHYNEX CARS / Vehicle Details
+            </span>
+        </div>
+
+        <div class="details-heading">
+            <h1>Vehicle details</h1>
+            <p>
+                Explore the vehicle, review its specifications and check
+                its location before making your booking.
+            </p>
+        </div>
+
+        <!--
+            IMPORTANT:
+            Shared js/app.js loads the selected vehicle here.
+            Keep the data-vehicle-details attribute.
+        -->
+        <section class="details-panel" data-vehicle-details>
+
+            <div class="details-loading">
+                <i class="fa-solid fa-car-side fa-beat"></i>
+
+                <h3>Loading vehicle details...</h3>
+
+                <p>
+                    Please wait while we retrieve the vehicle information.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- TRUST INFORMATION -->
+        <section class="details-trust">
+
+            <div class="trust-item">
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <div>
+                    <strong>Secure Booking</strong>
+                    <span>Your booking is handled securely.</span>
+                </div>
+            </div>
+
+            <div class="trust-item">
+                <i class="fa-solid fa-location-dot"></i>
+
+                <div>
+                    <strong>Vehicle Location</strong>
+                    <span>Check where your selected car is located.</span>
+                </div>
+            </div>
+
+            <div class="trust-item">
+                <i class="fa-solid fa-headset"></i>
+
+                <div>
+                    <strong>Customer Support</strong>
+                    <span>Help when you need it.</span>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="details-note">
+            <strong><i class="fa-solid fa-circle-info"></i> Before booking</strong>
+            <br>
+            Review the vehicle information, rental price, service type
+            and pickup location before continuing to the booking process.
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="index.html" class="footer-logo">
+                    PHYNEX <span>CARS</span>
+                </a>
+
+                <p>
+                    Car rental and chauffeur services built around
+                    your journey across Kenya.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Explore</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore-cars.html">Browse Cars</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>Account</h3>
+                <ul>
+                    <li><a href="login.html">Sign In</a></li>
+                    <li><a href="register.html">Register</a></li>
+                    <li><a href="customer/dashboard.html">My Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="how-it-works.html">How It Works</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="footer-bottom">
+            <p>
+                © <span data-year></span> PHYNEX CARS. All rights reserved.
+            </p>
+
+            <p>Made for journeys across Kenya 🇰🇪</p>
+        </div>
+
+    </footer>
+
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

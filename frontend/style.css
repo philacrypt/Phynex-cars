@@ -1818,3 +1818,831 @@ button, input, select, textarea {
         gap: 10px;
     }
 }
+/* =====================================================
+   PHYNEX CARS — PREMIUM DESIGN UPGRADE
+   Responsive commercial styling
+===================================================== */
+
+:root {
+    --primary: #087A45;
+    --primary-dark: #056337;
+    --green-light: #EAF5EE;
+    --dark: #172536;
+    --text: #344456;
+    --muted: #758292;
+    --background: #F5F7F6;
+    --white: #FFFFFF;
+    --border: #E5EAE7;
+    --radius: 12px;
+    --shadow: 0 8px 28px rgba(23,37,54,.06);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+a {
+    transition: color .2s ease, background .2s ease;
+}
+
+/* NAVIGATION */
+
+.navbar {
+    top: 18px;
+    left: 5%;
+    width: 90%;
+    height: 72px;
+    padding: 0 28px;
+    background: rgba(255,255,255,.97);
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 13px;
+    box-shadow: 0 5px 24px rgba(0,0,0,.09);
+    backdrop-filter: blur(14px);
+}
+
+.logo {
+    font-size: 23px;
+    letter-spacing: -.9px;
+    font-style: normal;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.logo small {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: #788579;
+    margin-top: -3px;
+}
+
+.nav-links {
+    gap: 3px;
+}
+
+.nav-links a {
+    color: #344456;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 13px;
+    border-radius: 7px;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--primary);
+    background: var(--green-light);
+}
+
+.nav-actions {
+    gap: 18px;
+}
+
+.sign-in {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.register-btn {
+    background: var(--primary);
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.register-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* HERO */
+
+.hero {
+    min-height: 610px;
+    height: 75vh;
+    max-height: 740px;
+    background: #172536;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(10,24,19,.83) 0%,
+        rgba(10,24,19,.62) 48%,
+        rgba(10,24,19,.15) 100%
+    );
+}
+
+.hero-content {
+    max-width: 650px;
+    margin-left: 6%;
+    padding-top: 75px;
+}
+
+.hero-subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    margin-bottom: 23px;
+}
+
+.hero-subtitle i {
+    color: #54CF87;
+}
+
+.hero h1 {
+    font-size: clamp(46px, 6vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -2.8px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    color: #62D493;
+}
+
+.hero p {
+    max-width: 440px;
+    font-size: 15px;
+    line-height: 1.85;
+    color: rgba(255,255,255,.88);
+}
+
+.primary-btn {
+    background: var(--primary);
+    padding: 15px 23px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.primary-btn:hover {
+    background: #096D40;
+    transform: translateY(-2px);
+}
+
+/* SEARCH PANEL */
+
+.search-container {
+    width: 88%;
+    max-width: 1320px;
+    margin: -36px auto 35px;
+}
+
+.search-bar {
+    grid-template-columns: 1.2fr 1fr 1fr 1fr auto;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(23,37,54,.10);
+}
+
+.search-item {
+    padding: 11px 15px;
+    gap: 11px;
+    border-right: 1px solid var(--border);
+}
+
+.search-icon {
+    font-size: 19px;
+    color: var(--primary);
+}
+
+.search-item label {
+    font-size: 10px;
+    color: #526171;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.search-item input,
+.search-item select {
+    color: var(--dark);
+    font-size: 12px;
+}
+
+.search-btn {
+    height: 49px;
+    padding: 0 20px;
+    background: var(--primary);
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.search-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* TRUST FEATURES */
+
+.trust-section {
+    width: 88%;
+    max-width: 1320px;
+    margin: 35px auto 45px;
+}
+
+.trust-item {
+    justify-content: flex-start;
+    padding: 12px 17px;
+    border-right: 1px solid var(--border);
+}
+
+.trust-icon {
+    font-size: 24px;
+    color: var(--primary);
+}
+
+.trust-item h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.trust-item p {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* AVAILABLE VEHICLES */
+
+.rentals-section {
+    padding: 55px 6% 75px;
+    background: var(--background);
+}
+
+.section-header {
+    max-width: 1320px;
+    margin: 0 auto 30px;
+}
+
+.section-title h2 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.section-title h2::after {
+    height: 3px;
+    width: 43px;
+    margin-top: 10px;
+}
+
+.section-title p {
+    font-size: 13px;
+}
+
+.view-all {
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--primary);
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.view-all:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* VEHICLE GALLERY */
+
+.cars-grid[data-vehicle-list],
+.vehicle-grid[data-vehicle-list] {
+    max-width: 1320px;
+    margin: 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.cars-grid .vehicle-card,
+.vehicle-grid .vehicle-card {
+    border: 1px solid #E6EBE8;
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 15px rgba(23,37,54,.045);
+    transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.cars-grid .vehicle-card:hover,
+.vehicle-grid .vehicle-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(23,37,54,.09);
+}
+
+.cars-grid .vehicle-photo,
+.vehicle-grid .vehicle-photo {
+    height: 215px;
+    background: #F0F3F1;
+}
+
+.cars-grid .vehicle-info,
+.vehicle-grid .vehicle-info {
+    padding: 17px;
+    gap: 9px;
+}
+
+.cars-grid .vehicle-info h3,
+.vehicle-grid .vehicle-info h3 {
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.vehicle-year {
+    background: var(--green-light);
+    color: var(--primary);
+    border-radius: 5px;
+}
+
+.cars-grid .vehicle-meta,
+.vehicle-grid .vehicle-meta {
+    color: var(--muted);
+    font-size: 11px;
+    gap: 9px 14px;
+}
+
+.cars-grid .vehicle-meta i,
+.vehicle-grid .vehicle-meta i {
+    color: var(--primary);
+}
+
+.cars-grid .vehicle-bottom,
+.vehicle-grid .vehicle-bottom {
+    border-top: 1px solid #EDF0EE;
+    padding-top: 13px;
+}
+
+.cars-grid .vehicle-price,
+.vehicle-grid .vehicle-price {
+    color: var(--primary);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.cars-grid .vehicle-card .action-btn,
+.vehicle-grid .vehicle-card .action-btn {
+    background: var(--primary);
+    padding: 10px 15px;
+    min-height: 38px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.cars-grid .vehicle-card .action-btn:hover,
+.vehicle-grid .vehicle-card .action-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* GENERAL BUTTONS AND FORMS */
+
+.action-btn {
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+.panel {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: var(--shadow);
+}
+
+.field input,
+.field select,
+.field textarea {
+    border: 1px solid #DCE3DF;
+    border-radius: 7px;
+    min-height: 46px;
+    font-size: 13px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8,122,69,.09);
+}
+
+/* FOOTER */
+
+.site-footer {
+    background: #142334;
+    border-top: 3px solid var(--primary);
+    padding: 60px 6% 22px;
+}
+
+.footer-logo {
+    font-style: normal;
+    letter-spacing: -.8px;
+}
+
+.footer-column h3 {
+    font-size: 13px;
+}
+
+.footer-column h3::after {
+    background: #4ABF7C;
+    height: 2px;
+}
+
+.footer-brand p,
+.footer-column ul li a,
+.footer-contact p {
+    color: #B1BBC6;
+}
+
+.footer-socials a {
+    border-radius: 7px;
+}
+
+.footer-socials a:hover {
+    background: var(--primary);
+}
+
+.footer-divider {
+    background: rgba(255,255,255,.13);
+}
+
+/* TABLET */
+
+@media (max-width: 1050px) {
+    .navbar {
+        left: 3%;
+        width: 94%;
+        padding: 0 18px;
+    }
+
+    .nav-links a {
+        padding: 9px 8px;
+        font-size: 10px;
+    }
+
+    .search-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-btn {
+        grid-column: 1 / -1;
+    }
+
+    .cars-grid[data-vehicle-list],
+    .vehicle-grid[data-vehicle-list] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .navbar {
+        position: absolute;
+        top: 9px;
+        left: 3%;
+        width: 94%;
+        height: auto;
+        min-height: 65px;
+        padding: 10px 13px;
+        display: flex;
+        flex-wrap: wrap;
+        border-radius: 10px;
+        gap: 8px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .logo small {
+        font-size: 7px;
+    }
+
+    .nav-actions {
+        margin-left: auto;
+        gap: 10px;
+    }
+
+    .sign-in {
+        font-size: 11px;
+    }
+
+    .register-btn {
+        padding: 9px 12px;
+        border-radius: 6px;
+        font-size: 10px;
+    }
+
+    /* Horizontal mobile navigation instead of disappearing links */
+    .navbar nav {
+        display: block;
+        order: 3;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .nav-links {
+        display: flex;
+        width: 100%;
+        overflow-x: auto;
+        gap: 5px;
+        padding: 3px 0 2px;
+        scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-links li {
+        flex-shrink: 0;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 7px 10px;
+        font-size: 10px;
+        white-space: nowrap;
+        border-radius: 5px;
+    }
+
+    .hero {
+        min-height: 510px;
+        height: 76vh;
+        max-height: 650px;
+    }
+
+    .hero-background {
+        object-position: 62% center;
+    }
+
+    .hero-overlay {
+        background: linear-gradient(
+            90deg,
+            rgba(10,24,19,.80),
+            rgba(10,24,19,.48)
+        );
+    }
+
+    .hero-content {
+        margin: 0 6%;
+        padding-top: 105px;
+        max-width: 90%;
+    }
+
+    .hero-subtitle {
+        font-size: 11px;
+        margin-bottom: 17px;
+    }
+
+    .hero h1 {
+        font-size: clamp(39px, 10vw, 51px);
+        line-height: 1.08;
+        letter-spacing: -1.8px;
+    }
+
+    .hero p {
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 320px;
+    }
+
+    .primary-btn {
+        padding: 13px 17px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
+    .search-container {
+        width: 92%;
+        margin: -22px auto 30px;
+    }
+
+    .search-bar {
+        grid-template-columns: 1fr 1fr;
+        padding: 10px;
+        gap: 4px;
+        border-radius: 10px;
+    }
+
+    .search-item {
+        padding: 10px 7px;
+        gap: 7px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .search-icon {
+        font-size: 16px;
+    }
+
+    .search-item label {
+        font-size: 9px;
+    }
+
+    .search-item input,
+    .search-item select {
+        font-size: 10px;
+    }
+
+    .search-btn {
+        grid-column: 1 / -1;
+        height: 45px;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+
+    .trust-section {
+        width: 92%;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 8px;
+        margin: 25px auto 35px;
+    }
+
+    .trust-item {
+        padding: 8px 4px;
+        gap: 9px;
+    }
+
+    .trust-icon {
+        font-size: 20px;
+    }
+
+    .trust-item h4 {
+        font-size: 10px;
+    }
+
+    .trust-item p {
+        font-size: 9px;
+    }
+
+    .rentals-section {
+        padding: 36px 4% 45px;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        margin-bottom: 22px;
+    }
+
+    .section-title h2 {
+        font-size: 22px;
+    }
+
+    .section-title p {
+        font-size: 11px;
+    }
+
+    .view-all {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .cars-grid[data-vehicle-list],
+    .vehicle-grid[data-vehicle-list] {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .cars-grid .vehicle-photo,
+    .vehicle-grid .vehicle-photo {
+        height: 205px;
+    }
+
+    .cars-grid .vehicle-info,
+    .vehicle-grid .vehicle-info {
+        padding: 14px;
+    }
+
+    .cars-grid .vehicle-info h3,
+    .vehicle-grid .vehicle-info h3 {
+        font-size: 14px;
+    }
+
+    .cars-grid .vehicle-price,
+    .vehicle-grid .vehicle-price {
+        font-size: 17px;
+    }
+
+    .page-shell {
+        padding: 125px 4% 40px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-stats,
+    [data-admin-stats] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .site-footer {
+        padding: 42px 6% 20px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 17px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-column h3 {
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .footer-column ul li {
+        margin-bottom: 11px;
+    }
+
+    .footer-column ul li a,
+    .footer-contact p {
+        font-size: 10px;
+    }
+
+    .footer-bottom {
+        align-items: flex-start;
+    }
+
+    .footer-bottom p,
+    .footer-legal a {
+        font-size: 10px;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 380px) {
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .search-item {
+        padding: 9px 4px;
+    }
+
+    .search-icon {
+        font-size: 14px;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-brand {
+        grid-column: 1;
+    }
+}
+
+/* ACCESSIBILITY AND TOUCH */
+
+button,
+.action-btn,
+.register-btn,
+.primary-btn,
+.search-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(8,122,69,.25);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
