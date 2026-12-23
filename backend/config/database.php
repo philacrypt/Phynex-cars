@@ -1,14 +1,18 @@
 <?php
 declare(strict_types=1);
 
-$host = 'localhost';
-$dbname = 'phynex_cars';
-$username = 'root';
-$password = '';
+// PHYNEX database configuration
+
+$host = getenv('DB_HOST') ?: 'localhost';
+$dbname = getenv('DB_NAME') ?: 'phynex_cars';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: '';
+
+$port = (int)(getenv('DB_PORT') ?: 3306);
 
 try {
     $pdo = new PDO(
-        "mysql:host={$host};dbname={$dbname};charset=utf8mb4",
+        "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4",
         $username,
         $password,
         [
@@ -20,6 +24,13 @@ try {
 } catch (PDOException $e) {
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['success' => false, 'message' => 'Database connection failed. Check backend/config/database.php and import database.sql.']);
+
+    error_log('PHYNEX database connection failed: ' . $e->getMessage());
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database connection failed.'
+    ]);
+
     exit;
 }

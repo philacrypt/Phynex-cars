@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,116 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="PHYNEX CARS - Find and rent vehicles across Kenya.">
     <meta name="theme-color" content="#07884d">
-
     <title>PHYNEX CARS | Rent. Drive. Explore.</title>
 
-    <!-- MAIN STYLESHEET -->
-    <link rel="stylesheet" href="style.css?v=4">
-
-    <!-- GOOGLE FONTS -->
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- FONT AWESOME -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
-        /* ================= HERO IMAGE ================= */
-
         .hero {
-            position: relative;
-            min-height: 560px;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            isolation: isolate;
-            background: #17231e;
+            position: relative; min-height: 560px; display: flex; align-items: center;
+            overflow: hidden; isolation: isolate; background: #17231e;
         }
-
         .hero-background {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            z-index: -2;
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; object-position: center; z-index: -2;
         }
-
         .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.78) 0%,
-                rgba(0, 0, 0, 0.48) 48%,
-                rgba(0, 0, 0, 0.12) 100%
-            );
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.48) 48%, rgba(0,0,0,.12) 100%);
             z-index: -1;
         }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero h1,
-        .hero p {
-            color: #ffffff;
-        }
-
-        .hero h1 span {
-            color: #16c75a;
-        }
-
-        .hero-subtitle {
-            color: #ffffff;
-        }
-
-        /* ================= FOOTER ================= */
-
-        .site-footer {
-            border-top: 3px solid #07884d;
-        }
-
-        .footer-contact a {
-            text-decoration: none;
-        }
-
-        .footer-contact a:hover {
-            color: #16c75a;
-        }
-
-        .footer-socials a {
-            transition: transform 0.2s ease, color 0.2s ease;
-        }
-
-        .footer-socials a:hover {
-            color: #16c75a;
-            transform: translateY(-3px);
-        }
-
-        /* ================= MOBILE ================= */
-
+        .hero-content { position: relative; z-index: 1; }
+        .hero h1, .hero p, .hero-subtitle { color: #fff; }
+        .hero h1 span { color: #16c75a; }
         @media (max-width: 768px) {
-            .hero {
-                min-height: 480px;
-            }
-
-            .hero-background {
-                object-position: 60% center;
-            }
+            .hero { min-height: 480px; }
+            .hero-background { object-position: 60% center; }
         }
     </style>
 </head>
-
 <body>
 
-<!-- ================= NAVIGATION ================= -->
-
 <header class="navbar">
-
     <a href="index.html" class="logo">
         PHYNEX <span>CARS</span>
         <small>RENT · DRIVE · EXPLORE</small>
@@ -132,115 +55,53 @@
     </nav>
 
     <div class="nav-actions">
-        <a href="login.html" class="sign-in">
-            <i class="fas fa-user"></i> Sign In
-        </a>
-
-        <a href="register.html" class="register-btn">
-            Register
-        </a>
+        <a href="login.html" class="sign-in"><i class="fas fa-user"></i> Sign In</a>
+        <a href="register.html" class="register-btn">Register</a>
     </div>
-
 </header>
 
-
-<!-- ================= HERO SECTION ================= -->
-
 <section class="hero">
-
-    <img
-        src="images/phynex.jpeg"
-        alt="PHYNEX CARS vehicle collection"
-        class="hero-background"
-    >
-
+    <img src="images/phynex.jpeg" alt="PHYNEX CARS vehicle collection" class="hero-background">
     <div class="hero-overlay"></div>
-
     <div class="hero-content">
-
-        <div class="hero-subtitle">
-            <i class="fas fa-location-dot"></i>
-            Premium Car Rental in Kenya
-        </div>
-
-        <h1>
-            Drive Your<br>
-            <span>Next Journey.</span>
-        </h1>
-
-        <p>
-            Affordable. Reliable. Convenient.<br>
-            Find the right vehicle for your next journey.
-        </p>
-
+        <div class="hero-subtitle"><i class="fas fa-location-dot"></i> Premium Car Rental in Kenya</div>
+        <h1>Drive Your<br><span>Next Journey.</span></h1>
+        <p>Affordable. Reliable. Convenient.<br>Find the right vehicle for your next journey.</p>
         <div class="hero-buttons">
             <a href="#car-search" class="primary-btn">
-                <i class="fas fa-car"></i>
-                Explore Cars
-                <i class="fas fa-arrow-right"></i>
+                <i class="fas fa-car"></i> Explore Cars <i class="fas fa-arrow-right"></i>
             </a>
         </div>
-
     </div>
-
 </section>
 
-
-<!-- ================= CAR SEARCH ================= -->
-
 <section class="search-container" id="car-search">
-
     <form class="search-bar" action="explore-cars.html" method="GET">
-
         <div class="search-item">
             <i class="fas fa-location-dot search-icon"></i>
-
             <div>
                 <label for="location">Pick-up Location</label>
-                <input
-                    type="text"
-                    id="location"
-                    name="location"
-                    placeholder="Enter location"
-                    required
-                >
+                <input type="text" id="location" name="location" placeholder="Enter location" required>
             </div>
         </div>
-
         <div class="search-item">
             <i class="far fa-calendar-alt search-icon"></i>
-
             <div>
                 <label for="pickup">Pick-up Date</label>
-                <input
-                    type="date"
-                    id="pickup"
-                    name="pickup"
-                    required
-                >
+                <input type="date" id="pickup" name="pickup" required>
             </div>
         </div>
-
         <div class="search-item">
             <i class="far fa-calendar-check search-icon"></i>
-
             <div>
                 <label for="dropoff">Drop-off Date</label>
-                <input
-                    type="date"
-                    id="dropoff"
-                    name="dropoff"
-                    required
-                >
+                <input type="date" id="dropoff" name="dropoff" required>
             </div>
         </div>
-
         <div class="search-item">
             <i class="fas fa-car search-icon"></i>
-
             <div>
                 <label for="carType">Vehicle Type</label>
-
                 <select id="carType" name="type">
                     <option value="">Any Type</option>
                     <option value="sedan">Sedan</option>
@@ -251,179 +112,51 @@
                 </select>
             </div>
         </div>
-
-        <button type="submit" class="search-btn">
-            <i class="fas fa-search"></i>
-            Search Cars
-        </button>
-
+        <button type="submit" class="search-btn"><i class="fas fa-search"></i> Search Cars</button>
     </form>
-
 </section>
-
-
-<!-- ================= TRUST FEATURES ================= -->
 
 <section class="trust-section">
-
-    <div class="trust-item">
-        <i class="fas fa-shield-halved trust-icon"></i>
-        <div>
-            <h4>Secure Booking</h4>
-            <p>Protected reservations</p>
-        </div>
-    </div>
-
-    <div class="trust-item">
-        <i class="fas fa-headset trust-icon"></i>
-        <div>
-            <h4>Customer Support</h4>
-            <p>Booking assistance</p>
-        </div>
-    </div>
-
-    <div class="trust-item">
-        <i class="fas fa-tags trust-icon"></i>
-        <div>
-            <h4>Transparent Pricing</h4>
-            <p>Clear rental costs</p>
-        </div>
-    </div>
-
-    <div class="trust-item">
-        <i class="fas fa-car-side trust-icon"></i>
-        <div>
-            <h4>Vehicle Selection</h4>
-            <p>Choose your vehicle</p>
-        </div>
-    </div>
-
-    <div class="trust-item">
-        <i class="fas fa-map-marker-alt trust-icon"></i>
-        <div>
-            <h4>Kenya Coverage</h4>
-            <p>Explore locations</p>
-        </div>
-    </div>
-
+    <div class="trust-item"><i class="fas fa-shield-halved trust-icon"></i><div><h4>Secure Booking</h4><p>Protected reservations</p></div></div>
+    <div class="trust-item"><i class="fas fa-headset trust-icon"></i><div><h4>Customer Support</h4><p>Booking assistance</p></div></div>
+    <div class="trust-item"><i class="fas fa-tags trust-icon"></i><div><h4>Transparent Pricing</h4><p>Clear rental costs</p></div></div>
+    <div class="trust-item"><i class="fas fa-car-side trust-icon"></i><div><h4>Vehicle Selection</h4><p>Choose your vehicle</p></div></div>
+    <div class="trust-item"><i class="fas fa-map-marker-alt trust-icon"></i><div><h4>Kenya Coverage</h4><p>Explore locations</p></div></div>
 </section>
-
-
-<!-- ================= AVAILABLE VEHICLES ================= -->
 
 <section class="rentals-section" id="rentals">
-
     <div class="section-header">
-
         <div class="section-title">
             <h2>Available Cars</h2>
-
-            <p>
-                Discover vehicles available for your next journey.
-            </p>
+            <p>Discover vehicles available for your next journey.</p>
         </div>
-
-        <a href="explore-cars.html" class="view-all">
-            View All Cars
-            <i class="fas fa-arrow-right"></i>
-        </a>
-
+        <a href="explore-cars.html" class="view-all">View All Cars <i class="fas fa-arrow-right"></i></a>
     </div>
 
-    <!-- REAL VEHICLES WILL LOAD FROM DATABASE -->
-
-    <div class="cars-grid" id="carsContainer" aria-live="polite">
-
+    <div class="cars-grid" id="carsContainer" data-vehicle-list aria-live="polite">
         <div class="inventory-message">
             <i class="fas fa-car"></i>
-
-            <h3>Find Your Perfect Ride</h3>
-
-            <p>
-                Vehicles will appear here when they are available.
-            </p>
+            <h3>Loading Available Cars...</h3>
+            <p>Please wait while we find vehicles for you.</p>
         </div>
-
     </div>
-
 </section>
 
-
-<!-- ================= FOOTER ================= -->
-
 <footer class="site-footer">
-
     <div class="footer-main">
-
-        <!-- BRAND -->
-
         <div class="footer-brand">
-
-            <a href="index.html" class="footer-logo">
-                PHYNEX <span>CARS</span>
-            </a>
-
-            <p>
-                Your journey, your freedom. Discover a better
-                way to rent cars across Kenya with convenience,
-                confidence and flexibility.
-            </p>
-
-            <!-- SOCIAL MEDIA -->
-
+            <a href="index.html" class="footer-logo">PHYNEX <span>CARS</span></a>
+            <p>Your journey, your freedom. Discover a better way to rent cars across Kenya with convenience, confidence and flexibility.</p>
             <div class="footer-socials">
-
-                <a
-                    href="https://www.facebook.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                    title="Facebook"
-                >
-                    <i class="fab fa-facebook-f"></i>
-                </a>
-
-                <a
-                    href="https://www.instagram.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                    title="Instagram"
-                >
-                    <i class="fab fa-instagram"></i>
-                </a>
-
-                <a
-                    href="https://x.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="X"
-                    title="X"
-                >
-                    <i class="fab fa-x-twitter"></i>
-                </a>
-
-                <a
-                    href="https://www.linkedin.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    title="LinkedIn"
-                >
-                    <i class="fab fa-linkedin-in"></i>
-                </a>
-
+                <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
             </div>
-
         </div>
 
-
-        <!-- EXPLORE -->
-
         <div class="footer-column">
-
             <h3>Explore</h3>
-
             <ul>
                 <li><a href="index.html">Home</a></li>
                 <li><a href="explore-cars.html">Browse Cars</a></li>
@@ -431,16 +164,10 @@
                 <li><a href="how-it-works.html">How It Works</a></li>
                 <li><a href="contact.html">Contact Us</a></li>
             </ul>
-
         </div>
 
-
-        <!-- CUSTOMER SUPPORT -->
-
         <div class="footer-column">
-
             <h3>Customer Support</h3>
-
             <ul>
                 <li><a href="contact.html">Help Centre</a></li>
                 <li><a href="contact.html">FAQs</a></li>
@@ -448,139 +175,60 @@
                 <li><a href="contact.html">Cancellation Policy</a></li>
                 <li><a href="contact.html">Safety Information</a></li>
             </ul>
-
         </div>
-
-
-        <!-- CONTACT INFORMATION -->
 
         <div class="footer-column footer-contact">
-
             <h3>Get In Touch</h3>
-
-            <p>
-                <i class="fas fa-map-marker-alt"></i>
-                Kenya
-            </p>
-
-            <p>
-                <i class="fas fa-envelope"></i>
-
-                <a href="mailto:philemonbaraka268@gmail.com">
-                    philemonbaraka268@gmail.com
-                </a>
-            </p>
-
-            <p>
-                <i class="fas fa-phone"></i>
-
-                <a href="tel:+254793977389">
-                    +254 793 977 389
-                </a>
-            </p>
-
-            <p>
-                <i class="fab fa-whatsapp"></i>
-
-                <a
-                    href="https://wa.me/254793977389?text=Hello%20PHYNEX%20CARS%2C%20I%20would%20like%20to%20make%20an%20enquiry."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Chat with us on WhatsApp
-                </a>
-            </p>
-
-            <p>
-                <i class="fas fa-globe"></i>
-                Serving customers across Kenya
-            </p>
-
+            <p><i class="fas fa-map-marker-alt"></i> Kenya</p>
+            <p><i class="fas fa-envelope"></i><a href="mailto:philemonbaraka268@gmail.com">philemonbaraka268@gmail.com</a></p>
+            <p><i class="fas fa-phone"></i><a href="tel:+254793977389">+254 793 977 389</a></p>
+            <p><i class="fab fa-whatsapp"></i><a href="https://wa.me/254793977389?text=Hello%20PHYNEX%20CARS%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a></p>
+            <p><i class="fas fa-globe"></i> Serving customers across Kenya</p>
         </div>
-
     </div>
-
-
-    <!-- FOOTER DIVIDER -->
 
     <div class="footer-divider"></div>
-
-
-    <!-- COPYRIGHT SECTION -->
-
     <div class="footer-bottom">
-
-        <p>
-            © 2026 PHYNEX CARS. All Rights Reserved.
-        </p>
-
+        <p>© <span data-year>2026</span> PHYNEX CARS. All Rights Reserved.</p>
         <div class="footer-legal">
             <a href="contact.html">Privacy Policy</a>
-            <a href="contact.html">Terms & Conditions</a>
+            <a href="contact.html">Terms &amp; Conditions</a>
         </div>
-
-        <p class="footer-location">
-            Made for journeys across Kenya 🇰🇪
-        </p>
-
+        <p class="footer-location">Made for journeys across Kenya 🇰🇪</p>
     </div>
-
 </footer>
-
-
-<!-- ================= JAVASCRIPT ================= -->
 
 <script>
 "use strict";
-
-// DATE FIELDS
 const pickup = document.getElementById("pickup");
 const dropoff = document.getElementById("dropoff");
 
-// GET CURRENT LOCAL DATE
 function getLocalDate() {
-
     const date = new Date();
-
     return [
         date.getFullYear(),
         String(date.getMonth() + 1).padStart(2, "0"),
         String(date.getDate()).padStart(2, "0")
     ].join("-");
-
 }
 
-// PREVENT SELECTING PAST DATES
 const today = getLocalDate();
-
 pickup.min = today;
 dropoff.min = today;
 
-// UPDATE DROP-OFF DATE BASED ON PICK-UP DATE
 pickup.addEventListener("change", function () {
-
     dropoff.min = pickup.value || today;
-
-    if (dropoff.value && dropoff.value <= pickup.value) {
-        dropoff.value = "";
-    }
-
+    if (dropoff.value && dropoff.value <= pickup.value) dropoff.value = "";
 });
 
-// VALIDATE DROP-OFF DATE
 dropoff.addEventListener("change", function () {
-
     if (pickup.value && dropoff.value <= pickup.value) {
-
         alert("Drop-off date must be after the pick-up date.");
-
         dropoff.value = "";
-
     }
-
 });
-
 </script>
 
+<script src="js/app.js"></script>
 </body>
 </html>

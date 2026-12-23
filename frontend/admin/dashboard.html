@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#078b3c">
-
     <meta name="description" content="PHYNEX CARS administration dashboard.">
 
     <title>Admin Dashboard | PHYNEX CARS</title>
@@ -16,7 +15,6 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
-
         :root {
             --admin-green: #078b3c;
             --admin-dark: #101c2c;
@@ -36,8 +34,6 @@
             margin: 35px 0 60px;
             align-items: start;
         }
-
-        /* SIDEBAR */
 
         .admin-sidebar {
             background: white;
@@ -79,8 +75,6 @@
             color: var(--admin-green);
         }
 
-        /* MAIN CONTENT */
-
         .admin-main {
             min-width: 0;
         }
@@ -99,8 +93,6 @@
             color: var(--admin-muted);
             font-size: 14px;
         }
-
-        /* STATISTICS */
 
         .admin-stats {
             display: grid;
@@ -139,8 +131,6 @@
             color: var(--admin-muted);
         }
 
-        /* PANELS */
-
         .admin-panel {
             background: white;
             border: 1px solid var(--admin-border);
@@ -167,8 +157,6 @@
             font-size: 14px;
         }
 
-        /* BUTTONS */
-
         .admin-refresh,
         .action-btn {
             border: none;
@@ -191,8 +179,6 @@
             background: #dc3545;
         }
 
-        /* SEARCH */
-
         .admin-search {
             display: flex;
             gap: 10px;
@@ -212,8 +198,6 @@
         .admin-search input:focus {
             border-color: var(--admin-green);
         }
-
-        /* TABLES */
 
         .data-table-wrap {
             width: 100%;
@@ -244,8 +228,6 @@
         .data-table button {
             margin: 3px;
         }
-
-        /* STATUS */
 
         .status {
             display: inline-block;
@@ -281,14 +263,82 @@
             color: var(--admin-muted);
         }
 
+        .notification-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 21px;
+            height: 21px;
+            margin-left: auto;
+            padding: 0 6px;
+            border-radius: 20px;
+            background: #078b3c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .notification-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 15px;
+            border: 1px solid var(--admin-border);
+            border-radius: 11px;
+            background: #fff;
+        }
+
+        .notification-item.unread {
+            border-left: 4px solid var(--admin-green);
+            background: #f5fbf7;
+        }
+
+        .notification-item-icon {
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #eaf7ef;
+            color: var(--admin-green);
+        }
+
+        .notification-item-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .notification-item-content strong {
+            display: block;
+            color: var(--admin-dark);
+            font-size: 14px;
+        }
+
+        .notification-item-content p {
+            margin: 5px 0;
+            color: #586477;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .notification-item-content small {
+            color: var(--admin-muted);
+            font-size: 11px;
+        }
+
         .notice.error {
             color: #b42318;
             padding: 15px;
             background: #fff0ee;
             border-radius: 9px;
         }
-
-        /* FOOTER */
 
         .admin-footer {
             margin-top: 50px;
@@ -298,18 +348,13 @@
             text-align: center;
         }
 
-        /* RESPONSIVE */
-
         @media(max-width: 1050px) {
-
             .admin-stats {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
-
         }
 
         @media(max-width: 700px) {
-
             .admin-layout {
                 grid-template-columns: 1fr;
                 gap: 18px;
@@ -338,23 +383,17 @@
             .admin-panel {
                 padding: 17px;
             }
-
         }
 
         @media(max-width: 380px) {
-
             .admin-stats {
                 grid-template-columns: 1fr;
             }
-
         }
-
     </style>
 </head>
 
 <body>
-
-<!-- HEADER -->
 
 <header class="navbar">
 
@@ -378,16 +417,10 @@
 
 </header>
 
-
-<!-- ADMIN DASHBOARD -->
-
 <main class="page-shell">
-
 <div class="page-wrap">
 
     <div class="admin-layout">
-
-        <!-- SIDEBAR -->
 
         <aside class="admin-sidebar">
 
@@ -416,6 +449,14 @@
                 Bookings
             </a>
 
+            <a href="#notifications">
+                <i class="fa-solid fa-bell"></i>
+                Notifications
+                <span id="adminNotificationCount"
+                      class="notification-count"
+                      aria-live="polite">0</span>
+            </a>
+
             <a href="#owners">
                 <i class="fa-solid fa-user-tie"></i>
                 Owners
@@ -433,87 +474,49 @@
 
         </aside>
 
-
-        <!-- MAIN DASHBOARD -->
-
         <div class="admin-main">
-
-            <!-- OVERVIEW -->
 
             <section id="overview">
 
                 <div class="admin-welcome">
-
                     <h1>Admin Dashboard</h1>
-
-                    <p>
-                        Manage and monitor the PHYNEX CARS platform.
-                    </p>
-
+                    <p>Manage and monitor the PHYNEX CARS platform.</p>
                 </div>
-
-                <!-- LIVE STATISTICS -->
 
                 <div class="admin-stats" data-admin-stats>
-
-                    <div class="stat-card">
-                        Loading statistics...
-                    </div>
-
+                    <div class="stat-card">Loading statistics...</div>
                 </div>
 
-                <button
-                    class="admin-refresh"
-                    onclick="loadAdminStats()">
-
+                <button class="admin-refresh" onclick="loadAdminStats()">
                     <i class="fa-solid fa-rotate"></i>
                     Refresh statistics
-
                 </button>
 
             </section>
 
-
-            <!-- VEHICLE MANAGEMENT -->
-
-            <section
-                id="vehicles"
-                class="admin-section admin-panel">
+            <section id="vehicles" class="admin-section admin-panel">
 
                 <h2>
                     <i class="fa-solid fa-car"></i>
                     Vehicle Management
                 </h2>
 
-                <p>
-                    Review vehicle submissions and manage approval status.
-                </p>
+                <p>Review vehicle submissions and manage approval status.</p>
 
                 <div data-admin-vehicles>
-
-                    <p class="admin-note">
-                        Loading vehicle submissions...
-                    </p>
-
+                    <p class="admin-note">Loading vehicle submissions...</p>
                 </div>
 
             </section>
 
-
-            <!-- USER MANAGEMENT -->
-
-            <section
-                id="users"
-                class="admin-section admin-panel">
+            <section id="users" class="admin-section admin-panel">
 
                 <h2>
                     <i class="fa-solid fa-users"></i>
                     User Management
                 </h2>
 
-                <p>
-                    View and manage registered PHYNEX accounts.
-                </p>
+                <p>View and manage registered PHYNEX accounts.</p>
 
                 <div class="admin-search">
 
@@ -523,115 +526,94 @@
                         placeholder="Search by name, email or phone..."
                     >
 
-                    <button
-                        class="admin-refresh"
-                        onclick="loadAdminUsers()">
-
+                    <button class="admin-refresh" onclick="loadAdminUsers()">
                         <i class="fa-solid fa-search"></i>
                         Search
-
                     </button>
 
                 </div>
 
                 <div id="adminUsersList">
-
-                    <p class="admin-note">
-                        Loading registered users...
-                    </p>
-
+                    <p class="admin-note">Loading registered users...</p>
                 </div>
 
             </section>
 
-
-            <!-- BOOKING MANAGEMENT -->
-
-            <section
-                id="bookings"
-                class="admin-section admin-panel">
+            <section id="bookings" class="admin-section admin-panel">
 
                 <h2>
                     <i class="fa-solid fa-calendar-check"></i>
                     Booking Management
                 </h2>
 
-                <p>
-                    Monitor customer reservations and booking activity.
-                </p>
+                <p>Monitor customer reservations and booking activity.</p>
 
                 <div data-bookings>
-
-                    <p class="admin-note">
-                        Loading bookings...
-                    </p>
-
+                    <p class="admin-note">Loading bookings...</p>
                 </div>
 
             </section>
 
+            <section id="notifications" class="admin-section admin-panel">
 
-            <!-- OWNER MANAGEMENT -->
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
 
-            <section
-                id="owners"
-                class="admin-section admin-panel">
+                    <h2 style="margin:0">
+                        <i class="fa-solid fa-bell"></i>
+                        Booking Notifications
+                    </h2>
+
+                    <button type="button"
+                            class="admin-refresh"
+                            id="refreshAdminNotifications">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh
+                    </button>
+
+                </div>
+
+                <p>New booking requests for vehicles listed on PHYNEX CARS.</p>
+
+                <div id="adminNotificationsList" aria-live="polite">
+                    <p class="admin-note">Loading notifications...</p>
+                </div>
+
+            </section>
+
+            <section id="owners" class="admin-section admin-panel">
 
                 <h2>
                     <i class="fa-solid fa-user-tie"></i>
                     Vehicle Owners
                 </h2>
 
-                <p>
-                    Manage vehicle owners registered on PHYNEX.
-                </p>
+                <p>Manage vehicle owners registered on PHYNEX.</p>
 
                 <div data-admin-owners>
-
-                    <p class="admin-note">
-                        Owner management will be connected next.
-                    </p>
-
+                    <p class="admin-note">Owner management will be connected next.</p>
                 </div>
 
             </section>
 
-
-            <!-- REPORTS -->
-
-            <section
-                id="reports"
-                class="admin-section admin-panel">
+            <section id="reports" class="admin-section admin-panel">
 
                 <h2>
                     <i class="fa-solid fa-chart-line"></i>
                     Reports and Analytics
                 </h2>
 
-                <p>
-                    Monitor platform performance and financial activity.
-                </p>
+                <p>Monitor platform performance and financial activity.</p>
 
                 <div data-admin-reports>
-
-                    <p class="admin-note">
-                        Reports and financial analytics will be added next.
-                    </p>
-
+                    <p class="admin-note">Reports and financial analytics will be added next.</p>
                 </div>
 
             </section>
 
         </div>
-
     </div>
-
 </div>
-
 </main>
-
-
-<!-- FOOTER -->
 
 <footer class="admin-footer">
 
@@ -646,10 +628,144 @@
 
 </footer>
 
-
-<!-- SHARED JAVASCRIPT -->
-
 <script src="../js/app.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const API = "/phynex/backend/api";
+
+    const list = document.getElementById("adminNotificationsList");
+    const count = document.getElementById("adminNotificationCount");
+    const refresh = document.getElementById("refreshAdminNotifications");
+
+    if (!list || !count) return;
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function formatDate(value) {
+        if (!value) return "";
+
+        const date = new Date(String(value).replace(" ", "T"));
+
+        return Number.isNaN(date.getTime())
+            ? String(value)
+            : date.toLocaleString();
+    }
+
+    async function loadAdminNotifications() {
+
+        try {
+
+            const response = await fetch(
+                API + "/notifications/list.php",
+                {
+                    method: "GET",
+                    credentials: "include",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    cache: "no-store"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to load notifications."
+                );
+            }
+
+            const notifications = Array.isArray(result.notifications)
+                ? result.notifications
+                : [];
+
+            const unreadCount = Number(result.unread_count) || 0;
+
+            count.textContent = String(unreadCount);
+            count.hidden = unreadCount <= 0;
+
+            if (!notifications.length) {
+
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-bell-slash"></i>
+                        <p>No booking notifications yet.</p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            list.innerHTML =
+                '<div class="notification-list">' +
+                notifications.map(function (item) {
+
+                    const unread = Number(item.is_read) === 0;
+
+                    return `
+                        <article class="notification-item ${unread ? "unread" : ""}">
+
+                            <div class="notification-item-icon">
+                                <i class="fa-solid fa-car-side"></i>
+                            </div>
+
+                            <div class="notification-item-content">
+
+                                <strong>
+                                    ${escapeHtml(item.title || "Booking notification")}
+                                </strong>
+
+                                <p>
+                                    ${escapeHtml(item.message || "A new booking update is available.")}
+                                </p>
+
+                                <small>
+                                    ${escapeHtml(formatDate(item.created_at))}
+                                    ${item.booking_id ? " · Booking #" + escapeHtml(item.booking_id) : ""}
+                                </small>
+
+                            </div>
+
+                        </article>
+                    `;
+
+                }).join("") +
+                "</div>";
+
+        } catch (error) {
+
+            list.innerHTML = `
+                <div class="notice error">
+                    ${escapeHtml(error.message || "Could not load notifications.")}
+                </div>
+            `;
+
+        }
+    }
+
+    if (refresh) {
+        refresh.addEventListener("click", loadAdminNotifications);
+    }
+
+    loadAdminNotifications();
+
+    window.setInterval(loadAdminNotifications, 30000);
+
+})();
+</script>
 
 </body>
 </html>

@@ -1,3 +1,774 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#078b3c"><title>Owner Dashboard | PHYNEX CARS</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../pages.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></head><body><header class="navbar"><a href="../index.html" class="logo">PHYNEX <span>CARS</span><small>RENT · DRIVE · EXPLORE</small></a><nav><ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="../explore-cars.html">Cars</a></li><li><a href="../about.html">About</a></li><li><a href="../how-it-works.html">How It Works</a></li><li><a href="../contact.html">Contact</a></li></ul></nav><div class="nav-actions"><a href="../login.html" class="sign-in">Sign In</a><a href="../register.html" class="register-btn">Register</a></div></header><main class="page-shell"><div class="page-wrap">
-<div class="page-heading"><h1>Vehicle owner dashboard</h1><p>Submit vehicles for review and view booking requests for your approved listings.</p></div><div class="dashboard-layout"><aside class="dashboard-side"><h3>Owner menu</h3><a href="../index.html">Home</a><a href="../explore-cars.html">Browse vehicles</a><a href="#" data-logout>Sign out</a></aside><div class="dashboard-content"><form class="panel" data-vehicle-form><h2 style="margin-bottom:18px">Submit a vehicle</h2><div class="form-grid"><div class="field"><label>Make</label><input name="make" required></div><div class="field"><label>Model</label><input name="model" required></div><div class="field"><label>Year</label><input name="year" type="number" min="1950" required></div><div class="field"><label>Category</label><select name="vehicle_type" required><option value="">Choose</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="luxury">Luxury</option><option value="van">Van</option><option value="pickup">Pickup</option><option value="hatchback">Hatchback</option></select></div><div class="field"><label>Service type</label><select name="service_type" required><option value="self_drive">Self-drive</option><option value="chauffeur">Chauffeur</option></select></div><div class="field"><label>Location</label><input name="location" required></div><div class="field"><label>Daily rate (KES)</label><input name="daily_rate" type="number" min="1" step="0.01" required></div><div class="field full"><label>Description</label><textarea name="description"></textarea></div></div><div data-message hidden></div><div class="form-actions"><button class="action-btn" type="submit">Submit for approval</button></div></form><section class="panel" style="margin-top:20px"><h2 style="margin-bottom:15px">Bookings for my vehicles</h2><div data-bookings></div></section></div></div>
-</div></main><footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a href="../index.html" class="footer-logo">PHYNEX <span>CARS</span></a><p>Car rental and chauffeur services built around your journey across Kenya.</p></div><div class="footer-column"><h3>Explore</h3><ul><li><a href="../index.html">Home</a></li><li><a href="../explore-cars.html">Browse Cars</a></li><li><a href="../about.html">About</a></li></ul></div><div class="footer-column"><h3>Account</h3><ul><li><a href="../login.html">Sign In</a></li><li><a href="../register.html">Register</a></li><li><a href="../customer/dashboard.html">My Dashboard</a></li></ul></div><div class="footer-column"><h3>Support</h3><ul><li><a href="../contact.html">Contact</a></li><li><a href="../how-it-works.html">How It Works</a></li></ul></div></div><div class="footer-divider"></div><div class="footer-bottom"><p>© <span data-year></span> PHYNEX CARS. All rights reserved.</p><p>Made for journeys across Kenya 🇰🇪</p></div></footer><script src="../js/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#078b3c">
+
+    <title>Owner Dashboard | PHYNEX CARS</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../pages.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .owner-welcome {
+            background: #078b3c;
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .owner-welcome h2 {
+            margin-bottom: 8px;
+        }
+
+        .owner-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .owner-menu a:hover,
+        .owner-menu a.active {
+            background: #e8f6ed;
+            color: #078b3c;
+        }
+
+        .owner-menu i {
+            width: 20px;
+        }
+
+        .owner-section {
+            scroll-margin-top: 100px;
+        }
+
+        .owner-section + .owner-section {
+            margin-top: 22px;
+        }
+
+        .section-description {
+            color: #718096;
+            margin: 5px 0 20px;
+        }
+
+        .owner-note {
+            padding: 14px;
+            background: #f0f8f2;
+            border-left: 4px solid #078b3c;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #344054;
+            font-size: 14px;
+        }
+
+        .image-upload-box {
+            border: 2px dashed #b8c9bd;
+            border-radius: 12px;
+            padding: 22px;
+            background: #f8fbf9;
+        }
+
+        .image-upload-box input {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .image-preview {
+            display: none;
+            width: 100%;
+            max-width: 430px;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 18px;
+        }
+
+        .upload-help {
+            display: block;
+            margin-top: 8px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .notification-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            border-radius: 20px;
+            background: #dc2626;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        .notification-item {
+            padding: 16px;
+            border: 1px solid #e5eaf0;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            background: white;
+        }
+
+        .notification-item.unread {
+            background: #f0f8f2;
+            border-left: 4px solid #078b3c;
+        }
+
+        .notification-item h3 {
+            font-size: 15px;
+            margin: 0 0 7px;
+            color: #101c2c;
+        }
+
+        .notification-item p {
+            font-size: 14px;
+            color: #526071;
+            margin: 0 0 8px;
+        }
+
+        .notification-item small {
+            color: #8994a3;
+            font-size: 12px;
+        }
+
+        .notification-refresh {
+            background: #078b3c;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .notification-refresh:hover {
+            background: #006d30;
+        }
+
+        .notification-empty {
+            padding: 25px;
+            text-align: center;
+            color: #718096;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 768px) {
+            .owner-welcome {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<header class="navbar">
+
+    <a href="../index.html" class="logo">
+        PHYNEX <span>CARS</span>
+        <small>RENT · DRIVE · EXPLORE</small>
+    </a>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../explore-cars.html">Explore Cars</a></li>
+            <li><a href="../how-it-works.html">How It Works</a></li>
+            <li><a href="../contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="#" data-logout class="sign-in">Sign Out</a>
+    </div>
+
+</header>
+
+
+<!-- MAIN DASHBOARD -->
+
+<main class="page-shell">
+
+    <div class="page-wrap">
+
+        <section class="owner-welcome">
+            <h2>Welcome to your owner dashboard</h2>
+            <p>
+                Manage your rental vehicles, list new cars
+                and track booking requests.
+            </p>
+        </section>
+
+
+        <div class="dashboard-layout">
+
+            <!-- SIDEBAR -->
+
+            <aside class="dashboard-side">
+
+                <h3>Owner menu</h3>
+
+                <nav class="owner-menu">
+
+                    <a href="#overview" class="active">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        Overview
+                    </a>
+
+                    <a href="#add-vehicle">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        List a Car
+                    </a>
+
+                    <a href="#my-vehicles">
+                        <i class="fa-solid fa-car"></i>
+                        My Vehicles
+                    </a>
+
+                    <a href="#reservations">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        Reservations
+                    </a>
+
+                    <a href="#notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        Notifications
+                        <span id="ownerNotificationCount"
+                              class="notification-count"
+                              style="display:none;">0</span>
+                    </a>
+
+                    <a href="../explore-cars.html">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Browse Cars
+                    </a>
+
+                    <a href="#" data-logout>
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Sign Out
+                    </a>
+
+                </nav>
+
+            </aside>
+
+
+            <!-- CONTENT -->
+
+            <div class="dashboard-content">
+
+
+                <!-- OVERVIEW -->
+
+                <section id="overview" class="panel owner-section">
+
+                    <h2>Owner overview</h2>
+
+                    <p class="section-description">
+                        Your PHYNEX vehicle rental management centre.
+                    </p>
+
+                    <div class="owner-note">
+                        <strong>Getting started:</strong>
+                        Submit your vehicle details and a clear
+                        photograph. PHYNEX will review your submission
+                        before it becomes available to customers.
+                    </div>
+
+                </section>
+
+
+                <!-- ADD VEHICLE -->
+
+                <section id="add-vehicle" class="panel owner-section">
+
+                    <h2>
+                        <i class="fa-solid fa-car-side"></i>
+                        List a Car
+                    </h2>
+
+                    <p class="section-description">
+                        Provide your vehicle details and upload
+                        a photograph of the actual vehicle.
+                    </p>
+
+                    <form data-vehicle-form enctype="multipart/form-data">
+
+                        <div class="form-grid">
+
+                            <div class="field">
+                                <label for="make">Vehicle make</label>
+                                <input type="text" id="make" name="make"
+                                       placeholder="e.g. Toyota" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="model">Vehicle model</label>
+                                <input type="text" id="model" name="model"
+                                       placeholder="e.g. Premio" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="year">Manufacturing year</label>
+                                <input type="number" id="year" name="year"
+                                       min="1950" max="2035"
+                                       placeholder="e.g. 2020" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="vehicle_type">Vehicle category</label>
+                                <select id="vehicle_type" name="vehicle_type" required>
+                                    <option value="">Choose category</option>
+                                    <option value="sedan">Sedan</option>
+                                    <option value="suv">SUV</option>
+                                    <option value="luxury">Luxury</option>
+                                    <option value="van">Van</option>
+                                    <option value="pickup">Pickup</option>
+                                    <option value="hatchback">Hatchback</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="service_type">Rental service</label>
+                                <select id="service_type" name="service_type" required>
+                                    <option value="self_drive">Self-drive</option>
+                                    <option value="chauffeur">With driver</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="location">Vehicle location</label>
+                                <input type="text" id="location" name="location"
+                                       placeholder="e.g. Nairobi, Kenya" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="daily_rate">Daily rental price (KES)</label>
+                                <input type="number" id="daily_rate" name="daily_rate"
+                                       min="1" step="0.01"
+                                       placeholder="e.g. 5000" required>
+                            </div>
+
+                            <!-- VEHICLE IMAGE -->
+
+                            <div class="field full">
+
+                                <label for="vehicle_image">
+                                    <i class="fa-solid fa-camera"></i>
+                                    Upload Vehicle Photograph
+                                </label>
+
+                                <div class="image-upload-box">
+
+                                    <p>
+                                        Choose a clear photograph of
+                                        the vehicle you want to list.
+                                    </p>
+
+                                    <input type="file"
+                                           id="vehicle_image"
+                                           name="vehicle_image"
+                                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                           required>
+
+                                    <small class="upload-help">
+                                        JPG, JPEG, PNG or WEBP.
+                                        Maximum size: 5 MB.
+                                    </small>
+
+                                    <img id="preview-image"
+                                         class="image-preview"
+                                         src=""
+                                         alt="Selected vehicle photograph preview">
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DESCRIPTION -->
+
+                            <div class="field full">
+                                <label for="description">Vehicle description</label>
+                                <textarea id="description"
+                                          name="description"
+                                          rows="4"
+                                          placeholder="Describe your vehicle, its condition and important features..."></textarea>
+                            </div>
+
+                        </div>
+
+                        <div data-message hidden></div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="action-btn">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                Submit Vehicle for Approval
+                            </button>
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <!-- MY VEHICLES -->
+
+                <section id="my-vehicles" class="panel owner-section">
+
+                    <h2>
+                        <i class="fa-solid fa-car"></i>
+                        My Vehicles
+                    </h2>
+
+                    <p class="section-description">
+                        Track the vehicles you have submitted
+                        and their approval status.
+                    </p>
+
+                    <div data-owner-vehicles>
+                        <div class="empty-state">
+                            Your submitted vehicles will appear here.
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- RESERVATIONS -->
+
+                <section id="reservations" class="panel owner-section">
+
+                    <h2>
+                        <i class="fa-solid fa-calendar-check"></i>
+                        Booking Requests
+                    </h2>
+
+                    <p class="section-description">
+                        View rental requests for your vehicles.
+                    </p>
+
+                    <div data-bookings>
+                        <div class="empty-state">
+                            No booking information to display yet.
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- NOTIFICATIONS -->
+
+                <section id="notifications" class="panel owner-section">
+
+                    <h2>
+                        <i class="fa-solid fa-bell"></i>
+                        Booking Notifications
+                    </h2>
+
+                    <p class="section-description">
+                        Receive updates whenever a customer books
+                        one of your vehicles.
+                    </p>
+
+                    <button type="button"
+                            class="notification-refresh"
+                            id="refreshOwnerNotifications">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh Notifications
+                    </button>
+
+                    <div id="ownerNotificationsList"
+                         aria-live="polite">
+
+                        <div class="notification-empty">
+                            Loading notifications...
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+
+    <div class="footer-main">
+
+        <div class="footer-brand">
+
+            <a href="../index.html" class="footer-logo">
+                PHYNEX <span>CARS</span>
+            </a>
+
+            <p>
+                Car rental and chauffeur services built around
+                your journey across Kenya.
+            </p>
+
+        </div>
+
+        <div class="footer-column">
+            <h3>Explore</h3>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../explore-cars.html">Browse Cars</a></li>
+                <li><a href="../how-it-works.html">How It Works</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h3>Owner Account</h3>
+            <ul>
+                <li><a href="#overview">Dashboard</a></li>
+                <li><a href="#add-vehicle">List a Car</a></li>
+                <li><a href="#my-vehicles">My Vehicles</a></li>
+                <li><a href="#reservations">Reservations</a></li>
+                <li><a href="#notifications">Notifications</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="../contact.html">Contact</a></li>
+                <li><a href="../how-it-works.html">How It Works</a></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+        <p>
+            © <span data-year></span>
+            PHYNEX CARS. All rights reserved.
+        </p>
+        <p>Made for journeys across Kenya 🇰🇪</p>
+    </div>
+
+</footer>
+
+
+<!-- IMAGE PREVIEW SCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const imageInput = document.getElementById("vehicle_image");
+    const preview = document.getElementById("preview-image");
+
+    let previousPreviewUrl = null;
+
+    if (!imageInput || !preview) return;
+
+    imageInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (previousPreviewUrl) {
+            URL.revokeObjectURL(previousPreviewUrl);
+            previousPreviewUrl = null;
+        }
+
+        if (!file) {
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please upload a JPG, PNG or WEBP image.");
+            this.value = "";
+            preview.style.display = "none";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Your vehicle image must not exceed 5 MB.");
+            this.value = "";
+            preview.style.display = "none";
+            return;
+        }
+
+        previousPreviewUrl = URL.createObjectURL(file);
+        preview.src = previousPreviewUrl;
+        preview.style.display = "block";
+
+    });
+
+});
+</script>
+
+
+<!-- OWNER NOTIFICATIONS SCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const list = document.getElementById("ownerNotificationsList");
+    const count = document.getElementById("ownerNotificationCount");
+    const refreshButton = document.getElementById("refreshOwnerNotifications");
+
+    if (!list || !count) return;
+
+    const API_URL = "/phynex/backend/api/notifications/list.php";
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    async function loadOwnerNotifications() {
+
+        list.innerHTML = `
+            <div class="notification-empty">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading notifications...
+            </div>
+        `;
+
+        try {
+
+            const response = await fetch(API_URL, {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load notifications.");
+            }
+
+            const notifications = Array.isArray(data.notifications)
+                ? data.notifications
+                : [];
+
+            const unread = Number(data.unread_count || 0);
+
+            count.textContent = unread > 99 ? "99+" : unread;
+            count.style.display = unread > 0 ? "inline-flex" : "none";
+
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="notification-empty">
+                        <i class="fa-regular fa-bell"></i>
+                        <p>You have no notifications yet.</p>
+                        <small>New booking notifications will appear here.</small>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = notifications.map(function (item) {
+
+                const unreadClass = Number(item.is_read) === 0
+                    ? "unread"
+                    : "";
+
+                const date = item.created_at
+                    ? new Date(item.created_at.replace(" ", "T")).toLocaleString()
+                    : "";
+
+                return `
+                    <article class="notification-item ${unreadClass}">
+                        <h3>
+                            <i class="fa-solid fa-bell"></i>
+                            ${escapeHTML(item.title)}
+                        </h3>
+
+                        <p>${escapeHTML(item.message)}</p>
+
+                        <small>
+                            <i class="fa-regular fa-clock"></i>
+                            ${escapeHTML(date)}
+                        </small>
+                    </article>
+                `;
+
+            }).join("");
+
+        } catch (error) {
+
+            console.error("Owner notifications error:", error);
+
+            list.innerHTML = `
+                <div class="notification-empty">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p>Could not load notifications.</p>
+                    <small>${escapeHTML(error.message)}</small>
+                </div>
+            `;
+
+        }
+
+    }
+
+    if (refreshButton) {
+        refreshButton.addEventListener("click", loadOwnerNotifications);
+    }
+
+    loadOwnerNotifications();
+
+    setInterval(loadOwnerNotifications, 30000);
+
+});
+</script>
+
+
+<!-- SHARED PHYNEX JAVASCRIPT -->
+
+<script src="../js/app.js"></script>
+
+</body>
+</html>

@@ -14,7 +14,6 @@ const PHYNEX_API_BASE = "/phynex/backend/api";
 
 let PHYNEX_CSRF = "";
 
-
 /* =========================================================
    2. API REQUEST HANDLER
 ========================================================= */
@@ -22,9 +21,15 @@ let PHYNEX_CSRF = "";
 async function api(path, options = {}) {
 
     const headers = {
-        "Content-Type": "application/json",
         ...(options.headers || {})
     };
+
+    if (
+        !(options.body instanceof FormData) &&
+        options.body !== undefined
+    ) {
+        headers["Content-Type"] = "application/json";
+    }
 
     if (PHYNEX_CSRF) {
         headers["X-CSRF-Token"] = PHYNEX_CSRF;
@@ -62,7 +67,6 @@ async function api(path, options = {}) {
     return result;
 }
 
-
 /* =========================================================
    3. GENERAL HELPERS
 ========================================================= */
@@ -82,7 +86,6 @@ function safe(value) {
 
 }
 
-
 function money(value) {
 
     return new Intl.NumberFormat("en-KE", {
@@ -93,7 +96,6 @@ function money(value) {
 
 }
 
-
 function showMessage(target, message, type = "info") {
 
     if (!target) return;
@@ -103,7 +105,6 @@ function showMessage(target, message, type = "info") {
     target.hidden = false;
 
 }
-
 
 function formatDate(value) {
 
@@ -125,17 +126,58 @@ function formatDate(value) {
 
 }
 
+/* =========================================================
+   4. VEHICLE IMAGE URL
+========================================================= */
+
+function vehicleImageUrl(imagePath) {
+
+    if (!imagePath) return "";
+
+    const path = String(imagePath)
+        .replace(/^\/+/, "")
+        .replace(/^backend\//, "");
+
+    return `/phynex/backend/${path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/")}`;
+
+}
 
 /* =========================================================
-   4. VEHICLE CARDS
+   5. PROFESSIONAL VEHICLE CARDS
 ========================================================= */
 
 function vehicleCard(v) {
 
     const image = v.image_path
-        ? `<img src="../${safe(v.image_path)}"
-             alt="${safe(v.make)} ${safe(v.model)}">`
-        : `<span>No vehicle photo supplied</span>`;
+        ? `
+            <img
+                src="${safe(vehicleImageUrl(v.image_path))}"
+                alt="${safe(v.make)} ${safe(v.model)}"
+                loading="lazy"
+                onerror="
+                    this.style.display='none';
+                    this.nextElementSibling.style.display='flex';
+                "
+            >
+
+            <div class="vehicle-image-fallback" style="display:none">
+                <i class="fas fa-car"></i>
+                <span>Photo unavailable</span>
+            </div>
+        `
+        : `
+            <div class="vehicle-image-fallback">
+                <i class="fas fa-car"></i>
+                <span>No vehicle photo</span>
+            </div>
+        `;
+
+    const service = v.service_type === "chauffeur"
+        ? "Chauffeur"
+        : "Self-drive";
 
     return `
         <article class="vehicle-card">
@@ -146,30 +188,54 @@ function vehicleCard(v) {
 
             <div class="vehicle-info">
 
-                <h3>
-                    ${safe(v.make)}
-                    ${safe(v.model)}
-                    ${safe(v.year)}
-                </h3>
+                <div class="vehicle-heading">
+
+                    <h3>
+                        ${safe(v.make)}
+                        ${safe(v.model)}
+                    </h3>
+
+                    <span class="vehicle-year">
+                        ${safe(v.year)}
+                    </span>
+
+                </div>
 
                 <div class="vehicle-meta">
-                    ${safe(v.location)}
-                    · ${safe(v.vehicle_type)}
-                    <br>
-                    ${v.service_type === "chauffeur"
-                        ? "Chauffeur service"
-                        : "Self-drive"}
+
+                    <span>
+                        <i class="fas fa-map-marker-alt"></i>
+                        ${safe(v.location || "Kenya")}
+                    </span>
+
+                    <span>
+                        <i class="fas fa-car"></i>
+                        ${safe(v.vehicle_type || "Vehicle")}
+                    </span>
+
+                    <span>
+                        <i class="fas fa-user"></i>
+                        ${service}
+                    </span>
+
                 </div>
 
-                <div class="vehicle-price">
-                    ${money(v.daily_rate)}
-                    <small>/ day</small>
-                </div>
+                <div class="vehicle-bottom">
 
-                <a class="action-btn"
-                   href="car-details.html?id=${encodeURIComponent(v.id)}">
-                    View vehicle
-                </a>
+                    <div class="vehicle-price">
+                        <strong>${money(v.daily_rate)}</strong>
+                        <small>/ day</small>
+                    </div>
+
+                    <a
+                        class="action-btn"
+                        href="car-details.html?id=${encodeURIComponent(v.id)}"
+                    >
+                        View vehicle
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+
+                </div>
 
             </div>
 
@@ -178,14 +244,15 @@ function vehicleCard(v) {
 
 }
 
-
 /* =========================================================
-   5. PUBLIC VEHICLE LIST
+   6. PUBLIC VEHICLE LIST
 ========================================================= */
 
 async function loadVehicles() {
 
-    const target = document.querySelector("[data-vehicle-list]");
+    const target = document.querySelector(
+        "[data-vehicle-list]"
+    );
 
     if (!target) return;
 
@@ -212,8 +279,10 @@ async function loadVehicles() {
             `vehicles/list.php?${filters.toString()}`
         );
 
-        target.innerHTML = result.vehicles.length
-            ? result.vehicles.map(vehicleCard).join("")
+        const vehicles = result.vehicles || [];
+
+        target.innerHTML = vehicles.length
+            ? vehicles.map(vehicleCard).join("")
             : `
                 <div class="empty-state">
                     No approved vehicles match your search yet.
@@ -232,9 +301,8 @@ async function loadVehicles() {
 
 }
 
-
 /* =========================================================
-   6. VEHICLE DETAILS
+   7. COMPACT PROFESSIONAL VEHICLE DETAILS
 ========================================================= */
 
 async function loadVehicleDetails() {
@@ -245,7 +313,9 @@ async function loadVehicleDetails() {
 
     if (!target) return;
 
-    const id = new URLSearchParams(location.search).get("id");
+    const id = new URLSearchParams(
+        location.search
+    ).get("id");
 
     if (!id) {
 
@@ -258,6 +328,12 @@ async function loadVehicleDetails() {
         return;
     }
 
+    target.innerHTML = `
+        <div class="empty-state">
+            Loading vehicle details...
+        </div>
+    `;
+
     try {
 
         const result = await api(
@@ -266,42 +342,120 @@ async function loadVehicleDetails() {
 
         const v = result.vehicle;
 
+        if (!v) {
+            throw new Error(
+                "Vehicle details could not be found."
+            );
+        }
+
         const image = v.image_path
-            ? `<img src="../${safe(v.image_path)}"
-                 alt="${safe(v.make)} ${safe(v.model)}"
-                 style="width:100%;max-height:340px;object-fit:cover;border-radius:14px">`
-            : `<div class="empty-state">No vehicle photo supplied.</div>`;
+            ? `
+                <img
+                    class="vehicle-detail-image"
+                    src="${safe(vehicleImageUrl(v.image_path))}"
+                    alt="${safe(v.make)} ${safe(v.model)}"
+                    loading="lazy"
+                    onerror="
+                        this.style.display='none';
+                        this.nextElementSibling.style.display='flex';
+                    "
+                >
+
+                <div
+                    class="vehicle-detail-fallback"
+                    style="display:none"
+                >
+                    <i class="fas fa-car"></i>
+                    <span>Vehicle photo unavailable</span>
+                </div>
+            `
+            : `
+                <div class="vehicle-detail-fallback">
+                    <i class="fas fa-car"></i>
+                    <span>No vehicle photo supplied</span>
+                </div>
+            `;
+
+        const service =
+            v.service_type === "chauffeur"
+                ? "Chauffeur"
+                : "Self-drive";
 
         target.innerHTML = `
 
-            ${image}
+            <div class="vehicle-detail-layout">
 
-            <h2 style="margin:20px 0 8px">
-                ${safe(v.make)}
-                ${safe(v.model)}
-                ${safe(v.year)}
-            </h2>
+                <div class="vehicle-detail-gallery">
+                    ${image}
+                </div>
 
-            <p>
-                ${safe(v.description || "No additional description provided.")}
-            </p>
+                <div class="vehicle-detail-content">
 
-            <p style="margin:12px 0;color:#647181">
-                ${safe(v.location)}
-                · ${safe(v.vehicle_type)}
-                · ${v.service_type === "chauffeur"
-                    ? "Chauffeur"
-                    : "Self-drive"}
-            </p>
+                    <div class="vehicle-detail-title">
 
-            <h3 style="color:#078b3c;margin-bottom:18px">
-                ${money(v.daily_rate)} / day
-            </h3>
+                        <div>
+                            <h2>
+                                ${safe(v.make)}
+                                ${safe(v.model)}
+                            </h2>
 
-            <a class="action-btn"
-               href="booking.html?vehicle_id=${encodeURIComponent(v.id)}">
-                Continue to booking
-            </a>
+                            <span class="vehicle-detail-year">
+                                ${safe(v.year)}
+                            </span>
+                        </div>
+
+                        <span class="vehicle-condition">
+                            ${safe(v.condition || "Good condition")}
+                        </span>
+
+                    </div>
+
+                    <p class="vehicle-detail-description">
+                        ${safe(
+                            v.description ||
+                            "No additional description provided."
+                        )}
+                    </p>
+
+                    <div class="vehicle-detail-meta">
+
+                        <span>
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${safe(v.location || "Kenya")}
+                        </span>
+
+                        <span>
+                            <i class="fas fa-car"></i>
+                            ${safe(v.vehicle_type || "Vehicle")}
+                        </span>
+
+                        <span>
+                            <i class="fas fa-user"></i>
+                            ${service}
+                        </span>
+
+                    </div>
+
+                    <div class="vehicle-detail-bottom">
+
+                        <div class="vehicle-detail-price">
+                            <strong>${money(v.daily_rate)}</strong>
+                            <small> / day</small>
+                        </div>
+
+                        <a
+                            class="action-btn"
+                            href="booking.html?vehicle_id=${encodeURIComponent(v.id)}"
+                        >
+                            Continue to booking
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         `;
 
@@ -317,14 +471,11 @@ async function loadVehicleDetails() {
 
 }
 
-
 /* =========================================================
-   7. AUTHENTICATION AND FORMS
+   8. AUTHENTICATION AND FORMS
 ========================================================= */
 
 async function initForms() {
-
-    // Get session and CSRF token.
 
     const session = await api(
         "auth/session.php"
@@ -334,8 +485,7 @@ async function initForms() {
         PHYNEX_CSRF = session.csrf;
     }
 
-
-    // REGISTRATION
+    /* REGISTRATION */
 
     document.querySelectorAll(
         "[data-register-form]"
@@ -346,10 +496,40 @@ async function initForms() {
             event.preventDefault();
 
             const message = form.querySelector("[data-message]");
+            const button = form.querySelector('[type="submit"]');
 
             const data = Object.fromEntries(
                 new FormData(form)
             );
+
+            if (data.password !== data.confirmPassword) {
+
+                showMessage(
+                    message,
+                    "Passwords do not match.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const role = data.role;
+
+            if (!["customer", "owner"].includes(role)) {
+
+                showMessage(
+                    message,
+                    "Please select a valid account type.",
+                    "error"
+                );
+
+                return;
+            }
+
+            delete data.confirmPassword;
+
+            button.disabled = true;
+            button.textContent = "Creating account...";
 
             try {
 
@@ -363,11 +543,28 @@ async function initForms() {
 
                 showMessage(
                     message,
-                    result.message,
+                    result.message || "Account created successfully.",
                     "success"
                 );
 
-                location.href = "customer/dashboard.html";
+                const destinations = {
+                    customer: "customer/dashboard.html",
+                    owner: "owner/dashboard.html",
+                    admin: "admin/dashboard.html"
+                };
+
+                const registeredRole =
+                    result.user?.role || result.role || role;
+
+                if (!destinations[registeredRole]) {
+                    throw new Error(
+                        "Account created, but the server returned an invalid account role. Please sign in."
+                    );
+                }
+
+                setTimeout(() => {
+                    location.href = destinations[registeredRole];
+                }, 700);
 
             } catch (error) {
 
@@ -377,14 +574,16 @@ async function initForms() {
                     "error"
                 );
 
+                button.disabled = false;
+                button.textContent = "Create Account →";
+
             }
 
         });
 
     });
 
-
-    // LOGIN
+    /* LOGIN */
 
     document.querySelectorAll(
         "[data-login-form]"
@@ -395,10 +594,14 @@ async function initForms() {
             event.preventDefault();
 
             const message = form.querySelector("[data-message]");
+            const button = form.querySelector('[type="submit"]');
 
             const data = Object.fromEntries(
                 new FormData(form)
             );
+
+            button.disabled = true;
+            button.textContent = "Signing in...";
 
             try {
 
@@ -412,7 +615,7 @@ async function initForms() {
 
                 showMessage(
                     message,
-                    result.message,
+                    result.message || "Login successful.",
                     "success"
                 );
 
@@ -422,8 +625,17 @@ async function initForms() {
                     admin: "admin/dashboard.html"
                 };
 
-                location.href =
-                    destinations[result.user.role] || "index.html";
+                const role = result.user?.role;
+
+                if (!destinations[role]) {
+                    throw new Error(
+                        "Your account role was not recognised. Please contact support."
+                    );
+                }
+
+                setTimeout(() => {
+                    location.href = destinations[role];
+                }, 500);
 
             } catch (error) {
 
@@ -433,14 +645,16 @@ async function initForms() {
                     "error"
                 );
 
+                button.disabled = false;
+                button.textContent = "Sign In";
+
             }
 
         });
 
     });
 
-
-    // BOOKING FORM
+    /* BOOKING FORM */
 
     document.querySelectorAll(
         "[data-booking-form]"
@@ -486,8 +700,7 @@ async function initForms() {
 
     });
 
-
-    // VEHICLE SUBMISSION FORM
+    /* VEHICLE SUBMISSION FORM */
 
     document.querySelectorAll(
         "[data-vehicle-form]"
@@ -498,10 +711,36 @@ async function initForms() {
             event.preventDefault();
 
             const message = form.querySelector("[data-message]");
+            const button = form.querySelector('[type="submit"]');
 
-            const data = Object.fromEntries(
-                new FormData(form)
-            );
+            const formData = new FormData(form);
+
+            const image = formData.get("vehicle_image");
+
+            if (!image || !image.size) {
+
+                showMessage(
+                    message,
+                    "Please select a photo of your vehicle.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (image.size > 5 * 1024 * 1024) {
+
+                showMessage(
+                    message,
+                    "The vehicle photo must not exceed 5 MB.",
+                    "error"
+                );
+
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Submitting vehicle...";
 
             try {
 
@@ -509,17 +748,30 @@ async function initForms() {
                     "vehicles/create.php",
                     {
                         method: "POST",
-                        body: JSON.stringify(data)
+                        body: formData
                     }
                 );
 
                 showMessage(
                     message,
-                    result.message,
+                    result.message || "Vehicle submitted successfully.",
                     "success"
                 );
 
                 form.reset();
+
+                const preview = document.querySelector(
+                    "#preview-image"
+                );
+
+                if (preview) {
+                    preview.removeAttribute("src");
+                    preview.style.display = "none";
+                }
+
+                if (typeof loadOwnerVehicles === "function") {
+                    await loadOwnerVehicles();
+                }
 
             } catch (error) {
 
@@ -529,14 +781,18 @@ async function initForms() {
                     "error"
                 );
 
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Submit for approval";
+
             }
 
         });
 
     });
 
-
-    // LOGOUT
+    /* LOGOUT */
 
     document.querySelectorAll(
         "[data-logout]"
@@ -570,101 +826,88 @@ async function initForms() {
 
 }
 
-
 /* =========================================================
-   8. BOOKING MANAGEMENT / HISTORY
+   9. OWNER VEHICLE MANAGEMENT
 ========================================================= */
 
-async function loadBookings() {
+async function loadOwnerVehicles() {
 
-    const target = document.querySelector("[data-bookings]");
+    const target = document.querySelector(
+        "[data-owner-vehicles]"
+    );
 
     if (!target) return;
 
     target.innerHTML = `
         <div class="empty-state">
-            Loading bookings...
+            Loading your vehicles...
         </div>
     `;
 
     try {
 
-        const result = await api("bookings/list.php");
+        const result = await api("vehicles/mine.php");
 
-        const bookings = result.bookings || [];
+        const vehicles = result.vehicles || [];
 
-        if (!bookings.length) {
+        if (!vehicles.length) {
 
             target.innerHTML = `
                 <div class="empty-state">
-                    No bookings have been recorded.
+                    You have not listed any vehicles yet.
                 </div>
             `;
 
             return;
         }
 
-        target.innerHTML = `
+        target.innerHTML = vehicles.map(v => {
 
-            <div class="data-table-wrap">
+            const image = v.image_path
+                ? `
+                    <img
+                        src="${safe(vehicleImageUrl(v.image_path))}"
+                        alt="${safe(v.make)} ${safe(v.model)}"
+                        loading="lazy"
+                        style="width:100%;height:180px;object-fit:cover;border-radius:12px"
+                        onerror="this.outerHTML='<span>Vehicle photo unavailable</span>'"
+                    >
+                `
+                : `<span>No vehicle photo supplied</span>`;
 
-                <table class="data-table">
+            return `
+                <article class="vehicle-card">
 
-                    <thead>
-                        <tr>
-                            <th>Booking</th>
-                            <th>Vehicle</th>
-                            <th>Customer</th>
-                            <th>Dates</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+                    <div class="vehicle-photo">
+                        ${image}
+                    </div>
 
-                    <tbody>
+                    <div class="vehicle-info">
 
-                        ${bookings.map(b => `
+                        <h3>
+                            ${safe(v.make)}
+                            ${safe(v.model)}
+                            ${safe(v.year)}
+                        </h3>
 
-                            <tr>
+                        <p>
+                            ${safe(v.location)}
+                        </p>
 
-                                <td>#${safe(b.id)}</td>
+                        <p>
+                            ${money(v.daily_rate)} / day
+                        </p>
 
-                                <td>
-                                    ${safe(b.make)}
-                                    ${safe(b.model)}
-                                </td>
+                        <span class="status ${safe(v.status)}">
+                            ${safe(v.status)}
+                        </span>
 
-                                <td>
-                                    ${safe(b.customer_name || "—")}
-                                </td>
+                    </div>
 
-                                <td>
-                                    ${safe(b.pickup_date)}
-                                    –
-                                    ${safe(b.dropoff_date)}
-                                </td>
+                </article>
+            `;
 
-                                <td>
-                                    ${money(b.total_amount)}
-                                </td>
-
-                                <td>
-                                    <span class="status ${safe(b.status)}">
-                                        ${safe(b.status)}
-                                    </span>
-                                </td>
-
-                            </tr>
-
-                        `).join("")}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        `;
+        }).join("");
 
     } catch (error) {
 
@@ -678,9 +921,136 @@ async function loadBookings() {
 
 }
 
+/* =========================================================
+   10. BOOKING MANAGEMENT / HISTORY
+========================================================= */
+
+async function loadBookings() {
+
+    const target = document.querySelector("[data-bookings]");
+    if (!target) return;
+
+    const isAdmin = !!document.querySelector("[data-admin-stats]");
+
+    target.innerHTML = `
+        <div class="empty-state">Loading bookings...</div>
+    `;
+
+    try {
+        const result = await api("bookings/list.php");
+        const bookings = result.bookings || [];
+
+        if (!bookings.length) {
+            target.innerHTML = `
+                <div class="empty-state">No bookings have been recorded.</div>
+            `;
+            return;
+        }
+
+        target.innerHTML = `
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Vehicle</th>
+                            <th>Customer</th>
+                            <th>Dates</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            ${isAdmin ? "<th>Actions</th>" : ""}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings.map(b => `
+                            <tr>
+                                <td>#${safe(b.id)}</td>
+                                <td>${safe(b.make)} ${safe(b.model)}</td>
+                                <td>${safe(b.customer_name || "—")}</td>
+                                <td>${formatDate(b.pickup_date)} – ${formatDate(b.dropoff_date)}</td>
+                                <td>${money(b.total_amount)}</td>
+                                <td>
+                                    <span class="status ${safe(b.status)}">
+                                        ${safe(b.status)}
+                                    </span>
+                                </td>
+                                ${isAdmin ? `
+                                    <td class="booking-actions">
+                                        ${b.status === "pending" ? `
+                                            <button type="button" class="action-btn"
+                                                data-booking-id="${safe(b.id)}"
+                                                data-booking-status="confirmed">Approve</button>
+                                            <button type="button" class="action-btn secondary"
+                                                data-booking-id="${safe(b.id)}"
+                                                data-booking-status="rejected">Reject</button>
+                                        ` : ""}
+                                        ${b.status === "confirmed" ? `
+                                            <button type="button" class="action-btn"
+                                                data-booking-id="${safe(b.id)}"
+                                                data-booking-status="completed">Mark Completed</button>
+                                        ` : ""}
+                                        ${b.status === "completed" ? `
+                                            <span class="status completed">Completed</span>
+                                        ` : ""}
+                                        ${["rejected", "cancelled"].includes(b.status) ? `
+                                            <span class="status cancelled">${safe(b.status)}</span>
+                                        ` : ""}
+                                    </td>
+                                ` : ""}
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        if (isAdmin) {
+            target.querySelectorAll("[data-booking-status]").forEach(button => {
+                button.addEventListener("click", async () => {
+                    const bookingId = button.dataset.bookingId;
+                    const status = button.dataset.bookingStatus;
+                    const labels = {
+                        confirmed: "approve",
+                        rejected: "reject",
+                        completed: "mark as completed"
+                    };
+
+                    if (!confirm(`Are you sure you want to ${labels[status]} booking #${bookingId}?`)) {
+                        return;
+                    }
+
+                    button.disabled = true;
+
+                    try {
+                        const response = await api("bookings/update-status.php", {
+                            method: "POST",
+                            body: JSON.stringify({
+                                booking_id: Number(bookingId),
+                                status
+                            })
+                        });
+
+                        alert(response.message || "Booking updated successfully.");
+                        await loadBookings();
+                        await loadAdminStats();
+                    } catch (error) {
+                        alert(error.message || "Could not update booking.");
+                        button.disabled = false;
+                    }
+                });
+            });
+        }
+
+    } catch (error) {
+        target.innerHTML = `
+            <div class="notice error">${safe(error.message)}</div>
+        `;
+    }
+
+}
 
 /* =========================================================
-   9. ADMIN STATISTICS
+   11. ADMIN STATISTICS
 ========================================================= */
 
 async function loadAdminStats() {
@@ -698,23 +1068,15 @@ async function loadAdminStats() {
         const s = result.stats;
 
         const cards = [
-
             ["Total Users", s.users, "fa-users"],
-
             ["Customers", s.customers, "fa-user"],
-
             ["Vehicle Owners", s.owners, "fa-user-tie"],
-
             ["Total Vehicles", s.vehicles, "fa-car"],
-
             ["Pending Approvals", s.pending_vehicles, "fa-clock"],
-
             ["Approved Vehicles", s.approved_vehicles, "fa-circle-check"],
-
             ["Total Bookings", s.bookings, "fa-calendar-check"],
-
-            ["Pending Bookings", s.pending_bookings, "fa-hourglass-half"]
-
+            ["Pending Bookings", s.pending_bookings, "fa-hourglass-half"],
+            ["Completed Booking Value", money(s.completed_booking_value), "fa-money-bill-wave"]
         ];
 
         target.innerHTML = cards.map(
@@ -727,7 +1089,9 @@ async function loadAdminStats() {
                     </div>
 
                     <h3>
-                        ${Number(value).toLocaleString()}
+                        ${typeof value === "string" && value.startsWith("KES")
+    ? safe(value)
+    : Number(value || 0).toLocaleString("en-KE")}
                     </h3>
 
                     <p>${label}</p>
@@ -749,9 +1113,8 @@ async function loadAdminStats() {
 
 }
 
-
 /* =========================================================
-   10. ADMIN VEHICLE MANAGEMENT
+   12. ADMIN VEHICLE MANAGEMENT
 ========================================================= */
 
 async function loadAdminVehicles() {
@@ -858,9 +1221,6 @@ async function loadAdminVehicles() {
 
         `;
 
-
-        // APPROVE / REJECT BUTTONS
-
         target.querySelectorAll(
             "[data-approve], [data-reject]"
         ).forEach(button => {
@@ -920,9 +1280,8 @@ async function loadAdminVehicles() {
 
 }
 
-
 /* =========================================================
-   11. ADMIN USER MANAGEMENT
+   13. ADMIN USER MANAGEMENT
 ========================================================= */
 
 async function loadAdminUsers() {
@@ -1050,9 +1409,6 @@ async function loadAdminUsers() {
 
         `;
 
-
-        // ACCOUNT STATUS BUTTONS
-
         target.querySelectorAll(
             "[data-suspend], [data-activate]"
         ).forEach(button => {
@@ -1114,9 +1470,8 @@ async function loadAdminUsers() {
 
 }
 
-
 /* =========================================================
-   12. ADMIN USER SEARCH
+   14. ADMIN USER SEARCH
 ========================================================= */
 
 function setupAdminUserSearch() {
@@ -1140,9 +1495,8 @@ function setupAdminUserSearch() {
 
 }
 
-
 /* =========================================================
-   13. ADMIN OWNER MANAGEMENT
+   15. ADMIN OWNER MANAGEMENT
 ========================================================= */
 
 async function loadAdminOwners() {
@@ -1243,9 +1597,8 @@ async function loadAdminOwners() {
 
 }
 
-
 /* =========================================================
-   14. ADMIN REPORTS
+   16. ADMIN REPORTS
 ========================================================= */
 
 async function loadAdminReports() {
@@ -1335,9 +1688,8 @@ async function loadAdminReports() {
 
 }
 
-
 /* =========================================================
-   15. BOOKING DATE SETUP
+   17. BOOKING DATE SETUP
 ========================================================= */
 
 function setupBookingDates() {
@@ -1393,9 +1745,8 @@ function setupBookingDates() {
 
 }
 
-
 /* =========================================================
-   16. ADMIN SIDEBAR NAVIGATION
+   18. ADMIN SIDEBAR NAVIGATION
 ========================================================= */
 
 function setupAdminNavigation() {
@@ -1422,58 +1773,31 @@ function setupAdminNavigation() {
 
 }
 
-
 /* =========================================================
-   17. INITIALIZE PHYNEX APPLICATION
+   19. INITIALIZE PHYNEX APPLICATION
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    // Footer year
-
     document.querySelectorAll("[data-year]").forEach(element => {
-
         element.textContent = new Date().getFullYear();
-
     });
-
-
-    // Authentication and forms
 
     await initForms();
 
-
-    // Public and customer functionality
-
     loadVehicles();
-
     loadVehicleDetails();
-
+    loadOwnerVehicles();
     loadBookings();
 
-
-    // Admin functionality
-
     loadAdminVehicles();
-
     loadAdminStats();
-
     loadAdminUsers();
-
     loadAdminOwners();
-
     loadAdminReports();
 
-
-    // Admin search and navigation
-
     setupAdminUserSearch();
-
     setupAdminNavigation();
-
-
-    // Booking date configuration
-
     setupBookingDates();
 
 });
